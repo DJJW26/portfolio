@@ -55,6 +55,30 @@ const PROJECTS = [
     featured: true,
   },
   {
+    title: 'flakefinder',
+    tag: 'Developer Tools · CI',
+    description:
+      'A local-first CLI and GitHub Action for finding flaky tests and tracking them in CI.',
+    bullets: [
+      'Retries failed test commands to distinguish tests that pass on retry from failures that persist',
+      'Scores flakiness across runs and reports it in the terminal, an HTML dashboard, and pull requests',
+    ],
+    stack: ['TypeScript', 'Node.js', 'GitHub Actions'],
+    link: 'https://github.com/DJJW26/flakefinder',
+  },
+  {
+    title: 'hookline',
+    tag: 'Developer Tools · Webhooks',
+    description:
+      'A terminal UI for capturing, inspecting, and replaying webhooks during local development.',
+    bullets: [
+      'Searches captured deliveries and displays headers and payloads with local JSONL history',
+      'Previews edits before replay and saves captured requests as reusable regression fixtures',
+    ],
+    stack: ['Go', 'Bubble Tea'],
+    link: 'https://github.com/DJJW26/hookline',
+  },
+  {
     title: 'Speech Evaluation Web Application',
     tag: 'AI / ML · Web',
     description:
