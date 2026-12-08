@@ -5,7 +5,7 @@ import { local, publishedProjects } from '../lib/site'
 const projects = (await publishedProjects()).filter(({ data }) => data.featured).slice(0, 3)
 ---
 <Site>
-  <section class="hero" aria-labelledby="hero-title">
+  <section class="hero" data-hero-sequence aria-labelledby="hero-title">
     <div class="shell hero-layout">
       <div class="hero-copy">
         <p class="eyebrow hero-label">Software engineering portfolio</p>
@@ -15,16 +15,23 @@ const projects = (await publishedProjects()).filter(({ data }) => data.featured)
           <a class="primary-action" href="#projects">Explore my work</a>
           <a class="text-link" href={local('Divij-Jhunjhunwala-Resume.pdf')} download>Download résumé</a>
         </div>
+        <a class="descent-link" href="#mercury-descent">Scroll into the scene <span aria-hidden="true"></span></a>
         <button class="motion-button hero-motion" type="button" aria-label="Turn motion off" data-motion-toggle hidden>Motion <span data-motion-state>Auto</span></button>
       </div>
       <div class="hero-stage" data-mercury aria-hidden="true">
-        <picture data-mercury-poster>
-          <source media="(max-width: 620px)" srcset={local('art/hero-mobile.webp')} />
-          <img src={local('art/hero.webp')} width="1200" height="900" alt="" fetchpriority="high" />
-        </picture>
+        <div class="hero-horizon" data-hero-horizon></div>
+        <div class="hero-rings"><span></span><span></span></div>
+        <div class="hero-poster-rig">
+          <picture data-mercury-poster>
+            <source media="(max-width: 620px)" srcset={local('art/hero-mobile.webp')} />
+            <img src={local('art/hero.webp')} width="1200" height="900" alt="" fetchpriority="high" />
+          </picture>
+        </div>
+        <div class="hero-orbit-debris"><i></i><i></i><i></i></div>
         <canvas data-mercury-canvas></canvas>
       </div>
     </div>
+    <div class="hero-descent" id="mercury-descent"></div>
     <div class="shell hero-end" aria-hidden="true"><i></i><div class="hero-traces"><span></span><span></span><span></span></div></div>
   </section>
 
@@ -51,4 +58,5 @@ const projects = (await publishedProjects()).filter(({ data }) => data.featured)
       </div>
     </div>
   </section>
+  <script>import '../scripts/hero-choreography';</script>
 </Site>

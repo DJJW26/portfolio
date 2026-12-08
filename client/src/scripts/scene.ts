@@ -1,10 +1,11 @@
-import { IcosahedronGeometry, Mesh, OrthographicCamera, Scene, ShaderMaterial, WebGLRenderer } from 'three';
+import { IcosahedronGeometry, Mesh, PerspectiveCamera, Scene, ShaderMaterial, Vector2, WebGLRenderer } from 'three';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 
 interface MercuryFrame {
   width: number;
   height: number;
   pixelRatio: number;
+  elapsed: number;
   progress: number;
   pointerX: number;
   pointerY: number;
@@ -17,16 +18,20 @@ export interface MercuryScene {
 
 const vertexShader = /* glsl */ `
   varying vec3 surfaceNormal;
+  varying vec3 surfacePosition;
 
   void main() {
     vec3 viewNormal = normalMatrix * normal;
     surfaceNormal = (vec4(viewNormal, 0.0) * viewMatrix).xyz;
+    surfacePosition = (modelMatrix * vec4(position, 1.0)).xyz;
     gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
   }
 `;
 
 const fragmentShader = /* glsl */ `
   varying vec3 surfaceNormal;
+  varying vec3 surfacePosition;
+  uniform vec2 lightRotation;
 
   float softbox(vec3 ray, vec3 facing, vec2 halfSize, float roll, float feather) {
     vec3 right = normalize(cross(vec3(0.0, 1.0, 0.0), facing));
@@ -41,7 +46,9 @@ const fragmentShader = /* glsl */ `
 
   void main() {
     vec3 normal = normalize(surfaceNormal);
-    vec3 direction = reflect(vec3(0.0, 0.0, -1.0), normal);
+    vec3 incident = normalize(surfacePosition - cameraPosition);
+    vec3 direction = reflect(incident, normal);
+    direction.xz = mat2(lightRotation.x, lightRotation.y, -lightRotation.y, lightRotation.x) * direction.xz;
     float horizon = direction.y + 0.24 * direction.x + 0.032 * sin(direction.x * 5.0);
     float ground = 1.0 - smoothstep(-0.89, -0.42, horizon);
     float ceiling = smoothstep(0.29, 0.98, horizon);
@@ -58,7 +65,7 @@ const fragmentShader = /* glsl */ `
     metal += softbox(direction, normalize(vec3(-0.25, -0.80, -0.55)), vec2(0.74, 0.22), 0.22, 0.13)
       * vec3(0.43, 0.39, 0.32);
 
-    float rim = pow(1.0 - clamp(normal.z, 0.0, 1.0), 6.0);
+    float rim = pow(1.0 - clamp(dot(-incident, normal), 0.0, 1.0), 5.0);
     metal += rim * vec3(0.14, 0.12, 0.10);
     gl_FragColor = vec4(metal, 1.0);
     #include <colorspace_fragment>
@@ -101,23 +108,38 @@ const foldBead: Sculpt = (x, y, z) => {
 
 const foldSeed: Sculpt = (x, y, z) => [x * 0.30, y * 0.275, z * 0.29];
 
-export function createMercuryScene(canvas: HTMLCanvasElement, context: WebGL2RenderingContext): MercuryScene {
-  const renderer = new WebGLRenderer({ canvas, context, alpha: true, antialias: true });
+function smoothstep(start: number, end: number, value: number) {
+  const fraction = Math.max(0, Math.min(1, (value - start) / (end - start)));
+  return fraction * fraction * (3 - 2 * fraction);
+}
+
+export function createMercuryScene(canvas: HTMLCanvasElement, context: WebGL2RenderingContext, compact: boolean): MercuryScene {
+  const renderer = new WebGLRenderer({ canvas, context, alpha: true });
   renderer.setClearColor(0x000000, 0);
   renderer.debug.onShaderError = () => { throw new Error('Could not render the mercury reflections'); };
 
   const scene = new Scene();
-  const camera = new OrthographicCamera(-3.33, 3.33, 2.5, -2.5, 0.1, 30);
-  camera.position.z = 10;
-  const chrome = new ShaderMaterial({ vertexShader, fragmentShader });
-  const main = new Mesh(makeGeometry(24, foldMercury), chrome);
-  const bead = new Mesh(makeGeometry(13, foldBead), chrome);
-  const seed = new Mesh(makeGeometry(9, foldSeed), chrome);
-  scene.add(main, bead, seed);
+  const camera = new PerspectiveCamera(35, 1, 0.08, 40);
+  const lightRotation = new Vector2(1, 0);
+  const chrome = new ShaderMaterial({
+    vertexShader,
+    fragmentShader,
+    uniforms: { lightRotation: { value: lightRotation } },
+  });
+  const ribbon = new Mesh(makeGeometry(compact ? 22 : 32, foldMercury), chrome);
+  const bead = new Mesh(makeGeometry(compact ? 11 : 17, foldBead), chrome);
+  const seedGeometry = makeGeometry(compact ? 6 : 10, foldSeed);
+  const seed = new Mesh(seedGeometry, chrome);
+  const foreground = new Mesh(seedGeometry, chrome);
+  const background = new Mesh(seedGeometry, chrome);
+  foreground.scale.set(0.65, 0.79, 0.65);
+  background.scale.set(0.45, 0.52, 0.45);
+  scene.add(ribbon, bead, seed, foreground, background);
 
   let width = 0;
   let height = 0;
   let pixelRatio = 0;
+  let framingDistance = 1;
 
   return {
     render(frame) {
@@ -127,28 +149,56 @@ export function createMercuryScene(canvas: HTMLCanvasElement, context: WebGL2Ren
         width = nextWidth;
         height = nextHeight;
         pixelRatio = frame.pixelRatio;
-        const aspect = width / height;
-        const viewHeight = Math.max(5, 5.95 / aspect);
-        camera.left = -viewHeight * aspect / 2;
-        camera.right = -camera.left;
-        camera.top = viewHeight / 2;
-        camera.bottom = -camera.top;
+        camera.aspect = width / height;
+        const viewHeight = Math.max(5.25, 6.35 / camera.aspect);
+        framingDistance = viewHeight / (2 * Math.tan(camera.fov * Math.PI / 360));
         camera.updateProjectionMatrix();
         renderer.setDrawingBufferSize(width, height, pixelRatio);
       }
 
-      const { progress, pointerX, pointerY } = frame;
-      main.position.set(-0.06 + pointerX * 0.09, -0.02 - progress * 0.36 + pointerY * 0.06, 0);
-      main.rotation.set(-0.11 + pointerY * 0.052, 0.18 + progress * 0.16 + pointerX * 0.07, -0.98 + progress * 0.09);
-      bead.position.set(1.63 + pointerX * 0.17, -1.14 - progress * 0.54 + pointerY * 0.12, 0.18);
-      bead.rotation.set(0.12 + pointerY * 0.045, -0.12 + pointerX * 0.07, -1.13 - progress * 0.12);
-      seed.position.set(-2.06 + pointerX * 0.24, 1.34 - progress * 0.22 + pointerY * 0.16, -0.08);
+      const { elapsed, progress, pointerX, pointerY } = frame;
+      const opening = 1 - smoothstep(0.02, 0.25, progress);
+      const openingPush = opening * smoothstep(0.08, 1.65, elapsed) * (1 - smoothstep(1.85, 4.55, elapsed));
+      const openingWide = opening * (1 - smoothstep(0.03, 1.15, elapsed));
+      const dive = smoothstep(0.025, 0.44, progress);
+      const retreat = smoothstep(0.48, 0.98, progress);
+      const near = dive * (1 - retreat);
+      const drift = Math.sin(elapsed * 0.96);
+      const sway = Math.sin(elapsed * 0.72 + 0.65);
+
+      camera.position.set(
+        -0.16 - openingPush * 0.68 - near * 1.18 + retreat * 0.98 + pointerX * 0.54,
+        0.14 + openingPush * 0.38 + near * 0.49 - retreat * 0.39 + pointerY * 0.39,
+        framingDistance * (1 + openingWide * 0.09 - openingPush * 0.28 - near * 0.41 + retreat * 0.29),
+      );
+      camera.lookAt(0.13 + near * 0.31 - retreat * 0.31, 0.06 + near * 0.18, 0);
+
+      ribbon.position.set(0.22 + drift * 0.23 + retreat * 0.28, sway * 0.24 - near * 0.26, near * 0.25);
+      ribbon.rotation.set(
+        -0.11 + sway * 0.19 + openingPush * 0.20 + near * 0.37,
+        0.12 + drift * 0.25 + openingPush * 0.41 + near * 0.65 - retreat * 0.18,
+        -0.97 + Math.sin(elapsed * 0.83) * 0.12 + openingPush * 0.23 - near * 0.32 + retreat * 0.27,
+      );
+      ribbon.scale.set(1 + sway * 0.055, 1 - sway * 0.035, 1 + drift * 0.14);
+
+      bead.position.set(
+        1.91 + Math.sin(elapsed * 1.22 + 1.2) * 0.35 + near * 0.43,
+        -1.28 + Math.sin(elapsed * 1.02 + 1.72) * 0.33 - near * 0.12,
+        0.54 + Math.sin(elapsed * 0.72 + 1.2) * 0.33 + near * 0.42,
+      );
+      bead.rotation.set(-0.16 + elapsed * 0.27, -0.15 + elapsed * 0.52, -1.22 - Math.sin(elapsed) * 0.32);
+      seed.position.set(-2.02 + Math.sin(elapsed * 1.04) * 0.35, 1.43 + Math.sin(elapsed * 1.39) * 0.32, -0.94 + sway * 0.48);
+      foreground.position.set(2.58 + Math.sin(elapsed * 0.91 + 2) * 0.34, 0.34 + Math.cos(elapsed * 1.13) * 0.65, 1.48 + drift * 0.39);
+      background.position.set(0.51 + Math.cos(elapsed * 0.77) * 0.34, 1.98 + drift * 0.28, -2.02 + sway * 0.27);
+
+      const lightAngle = Math.sin(elapsed * 0.71) * 0.31 + near * 0.42 - retreat * 0.19;
+      lightRotation.set(Math.cos(lightAngle), Math.sin(lightAngle));
       renderer.render(scene, camera);
     },
     dispose() {
-      main.geometry.dispose();
+      ribbon.geometry.dispose();
       bead.geometry.dispose();
-      seed.geometry.dispose();
+      seedGeometry.dispose();
       chrome.dispose();
       renderer.dispose();
     },
