@@ -1,0 +1,41 @@
+---
+import { render, type CollectionEntry } from 'astro:content'
+import Site from '../../layouts/Site.astro'
+import { local, name, publishedProjects } from '../../lib/site'
+
+export async function getStaticPaths() {
+  const projects = await publishedProjects()
+  return projects.map((project, index) => ({
+    params: { slug: project.id },
+    props: { project, next: projects[index + 1] },
+  }))
+}
+
+interface Props {
+  project: CollectionEntry<'projects'>
+  next?: CollectionEntry<'projects'>
+}
+
+const { project, next } = Astro.props
+const { Content } = await render(project)
+const { title, summary, category, role, stack, repository, art } = project.data
+const image = art ? 'art/' + art : undefined
+---
+<Site title={title + ' · ' + name} description={summary} image={image}>
+  <article class="case-study">
+    <header class="shell case-header">
+      <a class="text-link" href={local('work/')}>All projects</a>
+      <p class="eyebrow">{category}</p>
+      <h1>{title}</h1>
+      <p class="case-summary">{summary}</p>
+      <dl class="case-details">
+        <div><dt>Role</dt><dd>{role}</dd></div>
+        <div><dt>Stack</dt><dd>{stack.join(', ')}</dd></div>
+      </dl>
+      {repository && <a class="primary-action" href={repository}>View repository</a>}
+    </header>
+    {image && <div class="shell case-hero"><img src={local(image)} width="960" height="640" alt="" /></div>}
+    <div class="prose"><Content /></div>
+    {next && <div class="shell next-project"><p class="eyebrow">Next project</p><a href={local('work/' + next.id + '/')}>{next.data.title}</a></div>}
+  </article>
+</Site>

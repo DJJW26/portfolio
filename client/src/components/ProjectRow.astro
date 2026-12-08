@@ -1,0 +1,29 @@
+---
+import type { CollectionEntry } from 'astro:content'
+import { local } from '../lib/site'
+
+interface Props {
+  project: CollectionEntry<'projects'>
+  flip?: boolean
+  heading?: 'h2' | 'h3'
+}
+const { project, flip = false, heading: Heading = 'h3' } = Astro.props
+const { art, category, title, summary, stack } = project.data
+const href = local('work/' + project.id + '/')
+---
+<article class:list={['project', { flip, 'text-only': !art }]}>
+  {art && (
+    <div class="project-art" aria-hidden="true">
+      <img src={local('art/' + art)} width="960" height="640" alt="" loading="lazy" decoding="async" />
+    </div>
+  )}
+  <div class="project-copy">
+    <p class="eyebrow">{category}</p>
+    <Heading class="project-title"><a href={href}>{title}</a></Heading>
+    <p class="summary">{summary}</p>
+    <ul class="stack" aria-label="Technologies">
+      {stack.map((item) => <li>{item}</li>)}
+    </ul>
+    <a class="text-link" href={href} aria-label={'Read the ' + title + ' case study'}>Read case study</a>
+  </div>
+</article>

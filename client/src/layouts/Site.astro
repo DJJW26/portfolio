@@ -1,0 +1,69 @@
+---
+import '@fontsource-variable/geist/wght.css'
+import '@fontsource/ibm-plex-mono/latin-400.css'
+import '../styles/site.css'
+import { email, github, linkedin, local, name } from '../lib/site'
+
+interface Props {
+  title?: string
+  description?: string
+  image?: string
+  noindex?: boolean
+}
+const {
+  title = name,
+  description = 'Divij Jhunjhunwala builds tools for testing, debugging, and measuring software.',
+  image = 'art/hero.webp',
+  noindex = false,
+} = Astro.props
+const canonical = new URL(Astro.url.pathname, Astro.site)
+const preview = new URL(local(image), Astro.site)
+const resume = local('Divij-Jhunjhunwala-Resume.pdf')
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#101113" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={preview} />
+    <meta property="og:url" content={canonical} />
+    <link rel="icon" href={local('favicon.png')} type="image/png" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="masthead">
+      <div class="shell mast-inner">
+        <a class="brand" href={local()} aria-label="Divij Jhunjhunwala, home">DJ<span>.</span></a>
+        <nav aria-label="Main navigation">
+          <a href={local('work/')} aria-current={Astro.url.pathname === local('work/') ? 'page' : undefined}>Work</a>
+          <a href={local('#about')}>About</a>
+          <a class="nav-contact" href={local('#contact')}>Contact</a>
+        </nav>
+        <a class="nav-resume" href={resume} download>Résumé</a>
+      </div>
+    </header>
+    <main id="main"><slot /></main>
+    <footer id="contact" class="contact">
+      <div class="shell contact-inner">
+        <div class="contact-line" aria-hidden="true"><span></span></div>
+        <h2>Get in touch.</h2>
+        <a class="contact-email" href={'mailto:' + email}>{email}</a>
+        <div class="footer-links">
+          <a href={github}>GitHub</a>
+          <a href={linkedin}>LinkedIn</a>
+          <a href={resume} download>Résumé PDF</a>
+          <button class="motion-button" type="button" aria-label="Turn motion off" data-motion-toggle hidden>Motion <span data-motion-state>Auto</span></button>
+        </div>
+        <p class="footer-name">{name}</p>
+      </div>
+    </footer>
+    <script>import '../scripts/hero';</script>
+  </body>
+</html>

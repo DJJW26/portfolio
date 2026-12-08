@@ -1,0 +1,12 @@
+---
+import Site from '../layouts/Site.astro'
+import { local } from '../lib/site'
+---
+<Site title="Page not found · Divij Jhunjhunwala" noindex>
+  <div class="shell page-intro">
+    <p class="eyebrow">404</p>
+    <h1>Page not found.</h1>
+    <a class="primary-action" href={local()}>Back to home</a>
+    <a class="text-link" href={local('work/')}>Browse projects</a>
+  </div>
+</Site>
