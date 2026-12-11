@@ -3,6 +3,30 @@ import Site from '../layouts/Site.astro'
 import ProjectRow from '../components/ProjectRow.astro'
 import { local, publishedProjects } from '../lib/site'
 const projects = (await publishedProjects()).filter(({ data }) => data.featured).slice(0, 3)
+const heroDroplets = [
+  { x: 35, y: 53, size: 52, delay: .17, drift: -58, distance: 285 },
+  { x: 48, y: 48, size: 40, delay: .22, drift: -40, distance: 255 },
+  { x: 55, y: 43, size: 58, delay: .26, drift: 28, distance: 315 },
+  { x: 63, y: 37, size: 36, delay: .30, drift: 72, distance: 335 },
+  { x: 67, y: 53, size: 28, delay: .34, drift: 54, distance: 320 },
+  { x: 74, y: 66, size: 48, delay: .30, drift: 30, distance: 260 },
+  { x: 78, y: 64, size: 26, delay: .40, drift: 66, distance: 240 },
+  { x: 33, y: 27, size: 24, delay: .38, drift: -52, distance: 470 },
+  { x: 43, y: 58, size: 21, delay: .44, drift: -66, distance: 310 },
+  { x: 59, y: 62, size: 17, delay: .49, drift: 40, distance: 284 },
+]
+const backgroundDroplets = [
+  { x: 11, y: 2, size: 34, depth: 1.2, drift: 69, shine: .41 },
+  { x: 17, y: 6, size: 16, depth: .88, drift: -21, shine: .50 },
+  { x: 6, y: 21, size: 33, depth: 1.04, drift: 45, shine: .26 },
+  { x: 22, y: 31, size: 14, depth: .66, drift: -58, shine: .32 },
+  { x: 89, y: 1, size: 70, depth: 1.2, drift: -49, shine: .43 },
+  { x: 83, y: 4, size: 23, depth: 1.12, drift: 51, shine: .49 },
+  { x: 94, y: 9, size: 14, depth: .73, drift: -12, shine: .55 },
+  { x: 76, y: 14, size: 35, depth: 1.16, drift: 65, shine: .32 },
+  { x: 88, y: 23, size: 47, depth: .98, drift: -61, shine: .34 },
+  { x: 91, y: 36, size: 16, depth: .56, drift: -28, shine: .30 },
+]
 ---
 <Site>
   <section class="hero" data-hero-sequence aria-labelledby="hero-title">
@@ -15,8 +39,9 @@ const projects = (await publishedProjects()).filter(({ data }) => data.featured)
           <a class="primary-action" href="#projects">Explore my work</a>
           <a class="text-link" href={local('Divij-Jhunjhunwala-Resume.pdf')} download>Download résumé</a>
         </div>
-        <a class="descent-link" href="#mercury-descent">Scroll into the scene <span aria-hidden="true"></span></a>
+        <a class="descent-link" href="#mercury-descent">Watch the droplets fall <span aria-hidden="true"></span></a>
         <button class="motion-button hero-motion" type="button" aria-label="Turn motion off" data-motion-toggle hidden>Motion <span data-motion-state>Auto</span></button>
+        <p class="mercury-hint">Move your cursor or tap the mercury</p>
       </div>
       <div class="hero-stage" data-mercury aria-hidden="true">
         <div class="hero-horizon" data-hero-horizon></div>
@@ -24,10 +49,18 @@ const projects = (await publishedProjects()).filter(({ data }) => data.featured)
         <div class="hero-poster-rig">
           <picture data-mercury-poster>
             <source media="(max-width: 620px)" srcset={local('art/hero-mobile.webp')} />
+            <source media="(min-width: 1440px) and (min-resolution: 2dppx), (min-width: 2880px)" srcset={local('art/hero-4k.webp')} />
             <img src={local('art/hero.webp')} width="1200" height="900" alt="" fetchpriority="high" />
           </picture>
         </div>
-        <div class="hero-orbit-debris"><i></i><i></i><i></i></div>
+        <div class="hero-droplets" data-hero-droplets>
+          {heroDroplets.map(({ x, y, size, delay, drift, distance }) => (
+            <i style={{ '--drop-x': x + '%', '--drop-y': y + '%', '--drop-size': size + 'px', '--drop-delay': delay, '--drop-drift': drift + 'px', '--drop-distance': distance + 'px' }}></i>
+          ))}
+        </div>
+        <div class="mercury-splash" data-mercury-splash>
+          {Array.from({ length: 6 }, () => <i></i>)}
+        </div>
         <canvas data-mercury-canvas></canvas>
       </div>
     </div>
@@ -36,6 +69,11 @@ const projects = (await publishedProjects()).filter(({ data }) => data.featured)
   </section>
 
   <section id="projects" class="work-section shell">
+    <div class="mercury-field" data-mercury-field aria-hidden="true">
+      {backgroundDroplets.map(({ x, y, size, depth, drift, shine }) => (
+        <i style={{ '--drop-x': x + '%', '--drop-y': y + '%', '--drop-size': size + 'px', '--drop-depth': depth, '--drop-drift': drift + 'px', '--drop-shine': shine }}></i>
+      ))}
+    </div>
     <header class="section-lead">
       <h2>Selected work</h2>
       <a class="text-link" href={local('work/')}>View all projects</a>

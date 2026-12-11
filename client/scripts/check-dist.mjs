@@ -13,6 +13,10 @@ assert.match(home, /id="projects"/)
 assert.match(home, /data-hero-sequence/)
 assert.match(home, /id="mercury-descent"/)
 assert.match(home, /data-mercury-poster/)
+assert.match(home, /data-hero-droplets/)
+assert.match(home, /data-mercury-field/)
+assert.match(home, /data-mercury-splash/)
+assert.match(home, /<source[^>]+min-resolution: 2dppx[^>]+hero-4k\.webp/)
 assert.match(home, /data-project-depth/)
 assert.match(home, /id="about"/)
 assert.match(home, /id="contact"/)
@@ -36,7 +40,7 @@ for (const html of [home, archive, read('404.html'), ...projects.map(slug => rea
   }
 }
 
-for (const [file, maxKiB] of [['hero.webp', 220], ['hero-mobile.webp', 140]]) {
+for (const [file, maxKiB] of [['hero.webp', 220], ['hero-mobile.webp', 140], ['hero-4k.webp', 300]]) {
   const size = statSync(new URL('art/' + file, dist)).size
   assert.ok(size <= maxKiB * 1024, file + ' exceeds its still-image budget')
 }

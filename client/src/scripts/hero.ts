@@ -55,6 +55,7 @@ function mountMercury(artwork: HTMLElement) {
 
   const poster = artwork.querySelector<HTMLImageElement>('[data-mercury-poster] img, img[data-mercury-poster]');
   const sequence = artwork.closest<HTMLElement>('[data-hero-sequence]');
+  const layout = sequence?.querySelector<HTMLElement>('.hero-layout');
   let posterReady = !poster || poster.complete;
   let visible = false;
   let leaving = false;
@@ -78,6 +79,12 @@ function mountMercury(artwork: HTMLElement) {
   let targetY = 0;
   let currentX = 0;
   let currentY = 0;
+  let targetStrength = 0;
+  let pointerStrength = 0;
+  let press: { id: number; x: number; y: number } | undefined;
+  let splashX = 0;
+  let splashY = 0;
+  let splashStart = -Infinity;
 
   function permitted() {
     return !leaving && !failed && document.documentElement.dataset.motion === 'auto';
@@ -107,6 +114,9 @@ function mountMercury(artwork: HTMLElement) {
     scene = undefined;
     elapsed = 0;
     progress = undefined;
+    splashStart = -Infinity;
+    press = undefined;
+    targetStrength = pointerStrength = 0;
     targetX = targetY = currentX = currentY = 0;
   }
 
@@ -119,10 +129,11 @@ function mountMercury(artwork: HTMLElement) {
   function readDimensions() {
     bounds = artwork.getBoundingClientRect();
     const viewport = window.innerHeight;
-    const track = sequence?.getBoundingClientRect();
-    if (track && track.height - viewport >= bounds.height * 0.5) {
-      scrollStart = Math.max(0, window.scrollY + track.top);
-      scrollDistance = track.height - viewport;
+    if (sequence && layout) {
+      const style = getComputedStyle(layout);
+      const pinTop = style.position === 'sticky' ? parseFloat(style.top) || 0 : 0;
+      scrollStart = window.scrollY + sequence.getBoundingClientRect().top - pinTop;
+      scrollDistance = Math.max(sequence.offsetHeight - layout.offsetHeight, layout.offsetHeight * 0.7, 1);
     } else {
       scrollStart = Math.max(0, window.scrollY + bounds.top - viewport * 0.54);
       scrollDistance = Math.max(bounds.height, viewport * 0.65);
@@ -175,6 +186,7 @@ function mountMercury(artwork: HTMLElement) {
     progress = progress === undefined ? scrollProgress : progress + (scrollProgress - progress) * easing;
     currentX += (targetX - currentX) * easing;
     currentY += (targetY - currentY) * easing;
+    pointerStrength += (targetStrength - pointerStrength) * easing;
 
     const pixelBudget = compact.matches ? 480_000 : 1_200_000;
     const pixelRatio = Math.min(
@@ -192,6 +204,10 @@ function mountMercury(artwork: HTMLElement) {
         progress,
         pointerX: currentX,
         pointerY: currentY,
+        pointerStrength,
+        splashX,
+        splashY,
+        splashAge: elapsed - splashStart,
       });
       if (!artwork.hasAttribute('data-live')) artwork.dataset.live = '';
       trackPerformance(gap);
@@ -280,21 +296,49 @@ function mountMercury(artwork: HTMLElement) {
   const resizeObserver = typeof ResizeObserver === 'function' ? new ResizeObserver(resize) : undefined;
   resizeObserver?.observe(artwork);
   if (sequence) resizeObserver?.observe(sequence);
+  if (layout) resizeObserver?.observe(layout);
   window.addEventListener('resize', resize, { passive: true });
   document.addEventListener('visibilitychange', reconcile);
   canvas.addEventListener('webglcontextlost', fallBack);
 
-  artwork.addEventListener('pointermove', (event) => {
-    if (!scene || !canDraw() || event.pointerType === 'touch') return;
+  function readPointer(event: PointerEvent) {
+    if (!scene || !canDraw() || !event.isPrimary) return false;
     const stage = artwork.getBoundingClientRect();
-    if (stage.width <= 0 || stage.height <= 0) return;
+    if (stage.width <= 0 || stage.height <= 0) return false;
 
     targetX = Math.max(-1, Math.min(1, (event.clientX - stage.left) / stage.width * 2 - 1));
     targetY = Math.max(-1, Math.min(1, 1 - (event.clientY - stage.top) / stage.height * 2));
+    return true;
+  }
+
+  artwork.addEventListener('pointermove', (event) => {
+    if (readPointer(event)) targetStrength = 1;
+  }, { passive: true });
+
+  artwork.addEventListener('pointerdown', (event) => {
+    if (event.button !== 0 || !readPointer(event)) return;
+    press = { id: event.pointerId, x: event.clientX, y: event.clientY };
+  }, { passive: true });
+
+  artwork.addEventListener('pointerup', (event) => {
+    if (event.pointerType === 'touch') targetStrength = 0;
+    if (!press || press.id !== event.pointerId) return;
+    const distance = Math.hypot(event.clientX - press.x, event.clientY - press.y);
+    press = undefined;
+    if (distance > 12 || !readPointer(event)) return;
+    splashX = targetX;
+    splashY = targetY;
+    splashStart = elapsed;
+  }, { passive: true });
+
+  artwork.addEventListener('pointercancel', () => {
+    press = undefined;
+    targetStrength = 0;
   }, { passive: true });
 
   artwork.addEventListener('pointerleave', () => {
-    targetX = targetY = 0;
+    press = undefined;
+    targetStrength = 0;
   });
 
   window.addEventListener('pagehide', (event) => {
