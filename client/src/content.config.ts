@@ -13,7 +13,7 @@ const projects = defineCollection({
     order: z.number().int().positive(),
     featured: z.boolean(),
     repository: z.url().optional(),
-    art: z.string().regex(/^[a-z0-9-]+\.webp$/).optional(),
+    art: z.string().regex(/^[a-z0-9-]+\.(webp|svg)$/).optional(),
     draft: z.boolean().default(false),
   }),
 })

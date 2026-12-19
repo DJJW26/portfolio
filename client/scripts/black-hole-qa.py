@@ -22,7 +22,9 @@ def exercise(browser, width, height, touch):
     place = page.touchscreen.tap if touch else page.mouse.click
 
     def holes():
+        page.evaluate('window.link = null')
         click('#copy-link')
+        page.wait_for_function('!!window.link')
         data = page.evaluate('window.link').split('#field=')[1].split('.')[8]
         buf = urlsafe_b64decode(data + '==')
         return [((x-128)*buf[0]/2048, (y-128)*buf[0]/2048)
@@ -46,6 +48,8 @@ def exercise(browser, width, height, touch):
         for event, points in [('touchStart', [dict(x=x, y=y)]),
                               ('touchMove', [dict(x=end, y=y)]), ('touchEnd', [])]:
             session.send('Input.dispatchTouchEvent', dict(type=event, touchPoints=points))
+        # Let Chromium finish the synthetic gesture before tapping Copy link.
+        page.wait_for_timeout(400)
     else:
         page.mouse.move(x, y)
         page.mouse.down()

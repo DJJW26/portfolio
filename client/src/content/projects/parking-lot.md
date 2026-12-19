@@ -1,5 +1,6 @@
 ---
 title: Parking Lot Application
+art: parking-lot.svg
 summary: A mobile interface for parking lot logistics, built with Flutter and Dart.
 category: Mobile
 role: Mobile app developer

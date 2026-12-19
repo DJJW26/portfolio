@@ -1,3 +1,4 @@
+import { horizon as renderDisk } from './horizon'
 import {
   fieldLink,
   readField,
@@ -43,6 +44,9 @@ function motionOff() {
 }
 paused ||= motionOff()
 let accents: string[] = []
+let disk: HTMLCanvasElement | undefined
+let diskKey = ''
+let palette: number[][] = []
 let tool = 'pull'
 const pointers = new Map<number, Point>()
 let kind: Field['kind'] = ''
@@ -108,6 +112,10 @@ function colors() {
   const a = rgb('accent'),
     b = rgb('metal'),
     ink = rgb('ink')
+  palette = [a, b]
+  const key = [read('accent'), read('metal'), read('glow')].join(' ')
+  if (key !== diskKey) disk = undefined
+  diskKey = key
   accents = Array.from({ length: 32 }, (_, i) => {
     const t = (i % 16) / 15,
       shine = i > 15 ? 0.48 : 0
@@ -365,18 +373,15 @@ function draw(snap = false, dt = 1, ctx = live) {
     const u = well.x * scale,
       v = well.y * scale,
       r = max(12, 0.042 * scale)
-    ctx.fillStyle = '#03040b'
-    ctx.strokeStyle = accents[0]
-    ctx.lineWidth = 1.5
-    ctx.shadowBlur = 16 * glow
-    ctx.shadowColor = accents[15]
-    ctx.beginPath()
-    ctx.arc(u, v, r, 0, tau)
-    ctx.fill()
-    ctx.stroke()
-    ctx.beginPath()
-    ctx.ellipse(u, v, r * 1.66, r * 0.48, -0.55, 0, PI)
-    ctx.stroke()
+    disk ??= renderDisk(palette[0], palette[1], glow)
+    ctx.save()
+    ctx.translate(u, v)
+    ctx.rotate(
+      -0.38 + 0.17 * sin(well.x * 5 + well.y * 3) + 0.035 * sin(time * 0.63),
+    )
+    const extent = r * 3.2
+    ctx.drawImage(disk, -extent, -extent, extent * 2, extent * 2)
+    ctx.restore()
   }
   if (keyboard && !touches.length) touches.push(cursor)
   ctx.shadowBlur = 0
@@ -384,9 +389,18 @@ function draw(snap = false, dt = 1, ctx = live) {
     for (const cursor of touches) {
       ctx.strokeStyle = accents[22]
       ctx.lineWidth = 1
-      ctx.beginPath()
-      ctx.arc(cursor.x * scale, cursor.y * scale, 10, 0, tau)
-      ctx.stroke()
+      ctx.save()
+      ctx.translate(cursor.x * scale, cursor.y * scale)
+      ctx.rotate(time * 0.7)
+      for (let i = 0; i < 4; i++) {
+        ctx.rotate(PI / 2)
+        ctx.beginPath()
+        ctx.arc(0, 0, 11, 0.18, 1.16)
+        ctx.stroke()
+        ctx.fillStyle = accents[0]
+        ctx.fillRect(13, -1, 2, 2)
+      }
+      ctx.restore()
     }
   ctx.restore()
   if (exporting) return
@@ -583,8 +597,9 @@ canvas.onfocus = () => {
 }
 canvas.onblur = () => {
   keyboard = false
-  grabs.clear()
-  pointers.clear()
+  // Touch focus can change mid-drag. Pointer capture owns touch cleanup.
+  grabs.delete(-2)
+  pointers.delete(-2)
   describe()
 }
 canvas.onkeydown = (e) => {

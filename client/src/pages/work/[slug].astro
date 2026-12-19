@@ -22,7 +22,8 @@ interface Props {
 const { project, next } = Astro.props
 const { Content } = await render(project)
 const { title, summary, category, role, stack, repository, art } = project.data
-const image = art ? 'art/' + art : undefined
+// Keep the PNG share card for vector artwork.
+const image = art?.endsWith('.webp') ? 'art/' + art : undefined
 const tones: Record<string, string[]> = {
   flakefinder: ['#ff937f', '#83dfff'],
   hookline: ['#7cfff1', '#ac82ff'],

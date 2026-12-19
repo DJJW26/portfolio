@@ -1,5 +1,6 @@
 ---
 title: Speech Evaluation Web Application
+art: speech-evaluation.svg
 summary: A web app that evaluates uploaded speech videos using models for sentiment, pitch, and facial expression.
 category: AI and Machine Learning
 role: Team lead and backend developer
