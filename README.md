@@ -53,7 +53,7 @@ Open [Playground](https://djjw26.github.io/portfolio/playground/) from the landi
 
 - **Formations** — Cycle through Organic, Trefoil, Aperture, Spiral and Wave. Switching formations clears the custom shape.
 - **Pull** — Drag particles with a mouse or several fingers at once.
-- **Black hole** — Tap to place up to three gravity wells. Tap a well to remove it.
+- **Black hole** — Tap the canvas to place up to three black holes. Particles spiral inward and reappear at the source. Drag a hole to move it or tap it again to remove it. You can arrange holes while paused, then press Play.
 - **Draw** — Sketch a new shape directly on the field. Focus the canvas and use the arrow keys to move the cursor. Press or hold Space to use the selected tool.
 - **Text** — Enter up to 16 characters to form letters from particles.
 - **Image** — Choose a PNG, JPEG or WebP up to 16 MB. Sampling runs in the browser. High-contrast silhouettes work well.

@@ -63,9 +63,19 @@ const x = new Float32Array(count),
 const vx = new Float32Array(count),
   vy = new Float32Array(count)
 const seed = Float32Array.from({ length: count }, (_, i) => hash(i))
+// Fade recycled particles in at the source instead of flashing across the field.
+const visibility = new Float32Array(count).fill(1)
 const gravity = slider('gravity'),
   particles = slider('particles'),
   light = slider('light')
+
+let limitX = Infinity,
+  limitY = Infinity
+function constrainWell(well: Point) {
+  well.x = max(-limitX, min(limitX, well.x))
+  well.y = max(-limitY, min(limitY, well.y))
+  return well
+}
 
 function resize() {
   width = canvas.clientWidth
@@ -83,6 +93,11 @@ function resize() {
     .getBoundingClientRect().top
   cy = (top + bottom) / 2
   scale = max(1, min(width * 1.05, (bottom - top) * 1.12))
+  // Leave room to tap the core after rotation or opening a wider shared scene.
+  const pad = max(22, scale * 0.05)
+  limitX = max(0, (width / 2 - pad) / scale)
+  limitY = max(0, ((bottom - top) / 2 - pad) / scale)
+  wells.forEach(constrainWell)
 }
 
 function colors() {
@@ -181,6 +196,8 @@ function draw(snap = false, dt = 1, ctx = live) {
     c = cos(angle),
     s = sin(angle)
   const radius = min(1.3, max(0.78, scale / 620))
+  const orbit = wells.length > 0
+  const horizon = max(12 / scale, 0.042)
   const damping = 0.81 ** dt
   if (!exporting) ctx.clearRect(0, 0, width, height)
   ctx.save()
@@ -195,8 +212,8 @@ function draw(snap = false, dt = 1, ctx = live) {
     const start = lane * steps
     let previousX = 0,
       previousY = 0
-    const thread = !exploded && !sketch.length
-    if (thread) ctx.beginPath()
+    const thread = !orbit && !exploded && !sketch.length
+    if (thread || orbit) ctx.beginPath()
     const phase = lane * 0.15 + time * 0.7
     for (let i = start; i < start + steps; i++) {
       const k = seed[i],
@@ -231,6 +248,7 @@ function draw(snap = false, dt = 1, ctx = live) {
       ty += g * (0.5 + k * 0.7 + z)
       if (!exporting) {
         if (initialize) {
+          visibility[i] = 1
           x[i] = tx
           y[i] = ty
           vx[i] = vy[i] = 0
@@ -244,6 +262,33 @@ function draw(snap = false, dt = 1, ctx = live) {
             ax = -x[i] * 0.00032 - y[i] * direction * 0.00042
             ay = -y[i] * 0.00032 + x[i] * direction * 0.00042 + g * 0.003
           }
+          visibility[i] = min(1, visibility[i] + dt * 0.085)
+          if (orbit) {
+            // Each strand feeds a single well. Summing inverse-square forces
+            // used to pin particles between wells or fling them past the core.
+            const well = wells[lane % wells.length]
+            const dx = well.x - x[i],
+              dy = well.y - y[i]
+            const d = Math.sqrt(dx * dx + dy * dy)
+            if (d < horizon) {
+              // A source inside the horizon would be recaptured every frame.
+              const inside =
+                (well.x - tx) ** 2 + (well.y - ty) ** 2 < (horizon * 1.5) ** 2
+              x[i] = inside ? well.x + 0.23 * cos(i) : tx
+              y[i] = inside ? well.y + 0.23 * sin(i) : ty
+              vx[i] = vy[i] = visibility[i] = 0
+              continue
+            }
+            // Approach quickly from a distance, then accelerate around the
+            // rim. Integrate the rotation directly so slower frames stay stable.
+            const step = dt * (0.72 + 0.56 * seed[start] + 0.12 * k)
+            const turn = (direction * step * 0.016) / (0.079 + d + 2 * d * d)
+            const radius = max(0, 1 - step * (0.013 + 0.0028 / d))
+            const a = 1 - radius * cos(turn),
+              b = radius * sin(turn)
+            ax = (a * dx + b * dy) / dt
+            ay = (a * dy - b * dx) / dt
+          }
           if (tool === 'pull')
             for (const cursor of touches) {
               const dx = cursor.x - x[i],
@@ -255,21 +300,13 @@ function draw(snap = false, dt = 1, ctx = live) {
               ax += dx * force
               ay += dy * force
             }
-          for (const well of wells) {
-            const dx = well.x - x[i],
-              dy = well.y - y[i],
-              d = dx * dx + dy * dy
-            const force = 0.018 / (d + 0.032)
-            ax += force * (dx - direction * 0.26 * dy)
-            ay += force * (dy + direction * 0.26 * dx)
-          }
           const drag =
             exploded && !wells.length && !touches.length ? 0.975 ** dt : damping
-          vx[i] = (vx[i] + ax * dt) * drag
-          vy[i] = (vy[i] + ay * dt) * drag
+          vx[i] = orbit ? ax : (vx[i] + ax * dt) * drag
+          vy[i] = orbit ? ay : (vy[i] + ay * dt) * drag
           x[i] += vx[i] * dt
           y[i] += vy[i] * dt
-          if (exploded) {
+          if (exploded && !orbit) {
             if (Math.abs(x[i]) > (width * 0.49) / scale && x[i] * vx[i] > 0)
               vx[i] *= -0.85
             if (Math.abs(y[i]) > (height * 0.44) / scale && y[i] * vy[i] > 0)
@@ -279,6 +316,10 @@ function draw(snap = false, dt = 1, ctx = live) {
       }
       const u = x[i] * scale,
         v = y[i] * scale
+      if (orbit && visibility[i] >= 1 && k > 0.48) {
+        ctx.moveTo(u, v)
+        ctx.lineTo(u - vx[i] * scale * 2.1, v - vy[i] * scale * 2.1)
+      }
       if (thread) {
         if (
           !t ||
@@ -293,8 +334,12 @@ function draw(snap = false, dt = 1, ctx = live) {
         7.5 + 7.45 * sin(5 * (lx * x[i] + ly * y[i]) + z * 3 + time * 0.21),
       )
       const pulse = (0.5 + 0.5 * cos(6.28 * t + phase)) ** 8
-      const alpha = (0.57 + z * 1.1 + 0.4 * pulse) * base[4 * i + 3]
-      const dust = k > 0.92
+      const alpha =
+        visibility[i] *
+        (orbit ? 0.76 : 1) *
+        (0.57 + z * 1.1 + 0.4 * pulse) *
+        base[4 * i + 3]
+      const dust = !orbit && k > 0.92
       const size = radius * (1.14 + k * k + 1.05 * pulse)
       const spread = dust ? (k - 0.92) * scale * 2 : 0
       const dx = u + spread * cos(i + angle),
@@ -307,10 +352,10 @@ function draw(snap = false, dt = 1, ctx = live) {
         ctx.fillRect(dx - size * 1.7, dy - size * 1.7, size * 3.4, size * 3.4)
       }
     }
-    if (thread) {
+    if (thread || orbit) {
       ctx.lineWidth = 0.84 * radius
       ctx.strokeStyle = accents[Math.floor(seed[start] * 16)]
-      ctx.globalAlpha = 0.085 + 0.16 * glow
+      ctx.globalAlpha = orbit ? 0.18 + 0.12 * glow : 0.085 + 0.16 * glow
       ctx.stroke()
     }
   }
@@ -334,7 +379,8 @@ function draw(snap = false, dt = 1, ctx = live) {
     ctx.stroke()
   }
   if (keyboard && !touches.length) touches.push(cursor)
-  if (!exporting)
+  ctx.shadowBlur = 0
+  if (!exporting && (tool !== 'hole' || keyboard))
     for (const cursor of touches) {
       ctx.strokeStyle = accents[22]
       ctx.lineWidth = 1
@@ -385,12 +431,14 @@ if (!('showPopover' in HTMLElement.prototype)) {
 
 const tips: Record<string, string> = {
   pull: 'Drag with one or more fingers to pull particles.',
-  hole: 'Tap to place up to three black holes. Tap one to remove it.',
+  hole: 'Tap to add up to 3 holes. Drag to move, tap again to remove.',
   draw: 'Draw a shape. Rebuild returns to the original formation.',
 }
 function describe() {
   hint.textContent = paused
-    ? 'Motion paused. Press Play to resume.'
+    ? tool === 'hole'
+      ? 'Tap to place a hole. Press Play to start the flow.'
+      : 'Motion paused. Press Play to resume.'
     : keyboard
       ? 'Arrow keys move. Space applies the tool.'
       : tips[tool]
@@ -447,18 +495,45 @@ motion.onchange = () => {
   if (motion.matches) pause(true)
 }
 
-function apply(first: boolean, previous?: Point) {
-  if (paused) return
-  if (tool === 'hole' && first) {
-    const hit = wells.findIndex(
-      (w) => Math.hypot(cursor.x - w.x, cursor.y - w.y) < max(0.05, 16 / scale),
+// Defer removal until release so grabbing an existing hole can move it.
+const grabs = new Map<number, { well: Point; start: Point; remove: boolean }>()
+function placeHole(id: number, first: boolean) {
+  if (first) {
+    const point = constrainWell({ ...cursor })
+    const hit = wells.find(
+      (w) => Math.hypot(w.x - point.x, w.y - point.y) <= max(0.055, 22 / scale),
     )
-    if (hit >= 0) wells.splice(hit, 1)
-    else {
+    const well = hit ?? point
+    if (!hit) {
       if (wells.length === 3) wells.shift()
-      wells.push({ ...cursor })
+      wells.push(well)
     }
-  } else if (tool === 'draw') {
+    grabs.set(id, { well, start: { ...cursor }, remove: !!hit })
+  }
+  const grab = grabs.get(id)
+  if (!grab) return
+  if (
+    grab.remove &&
+    Math.hypot(cursor.x - grab.start.x, cursor.y - grab.start.y) * scale > 6
+  )
+    grab.remove = false
+  if (!grab.remove) constrainWell(Object.assign(grab.well, cursor))
+  if (paused) draw()
+}
+function releaseHole(id: number, tap: boolean) {
+  const grab = grabs.get(id)
+  grabs.delete(id)
+  pointers.delete(id)
+  if (tap && grab?.remove) {
+    const i = wells.indexOf(grab.well)
+    if (i >= 0) wells.splice(i, 1)
+  }
+  if (paused && grab) draw()
+}
+function apply(first: boolean, previous?: Point, id = -2) {
+  if (tool === 'hole') return placeHole(id, first)
+  if (paused) return
+  if (tool === 'draw') {
     if (first && pointers.size === 1) {
       kind = 'Sketch'
       sketch.length = wells.length = 0
@@ -482,7 +557,7 @@ function move(e: PointerEvent) {
   const previous = pointers.get(e.pointerId)
   cursor = { x: (e.clientX - width / 2) / scale, y: (e.clientY - cy) / scale }
   pointers.set(e.pointerId, cursor)
-  apply(!previous, previous)
+  apply(!previous, previous, e.pointerId)
 }
 canvas.onpointerdown = (e) => {
   if (e.button !== 0 || pointers.size >= 10) return
@@ -497,7 +572,10 @@ canvas.onpointerup =
   canvas.onpointercancel =
   canvas.onlostpointercapture =
     (e: PointerEvent) => {
-      pointers.delete(e.pointerId)
+      // A fast swipe can end before the browser dispatches a pointermove.
+      if (e.type === 'pointerup' && tool === 'hole' && grabs.has(e.pointerId))
+        move(e)
+      releaseHole(e.pointerId, e.type === 'pointerup')
     }
 canvas.onfocus = () => {
   keyboard = canvas.matches(':focus-visible')
@@ -505,6 +583,7 @@ canvas.onfocus = () => {
 }
 canvas.onblur = () => {
   keyboard = false
+  grabs.clear()
   pointers.clear()
   describe()
 }
@@ -533,10 +612,12 @@ canvas.onkeydown = (e) => {
     (-height * 0.42) / scale,
     min((height * 0.42) / scale, cursor.y + dy),
   )
+  if (tool === 'hole') constrainWell(cursor)
   if (pointers.has(-2)) apply(false, previous)
+  else if (paused) draw()
 }
 canvas.onkeyup = (e) => {
-  if (e.key === ' ') pointers.delete(-2)
+  if (e.key === ' ') releaseHole(-2, true)
 }
 
 let frame = 0,
@@ -661,7 +742,7 @@ function restore() {
   index = field.index
   time = field.time
   wells.length = sketch.length = 0
-  wells.push(...field.wells)
+  wells.push(...field.wells.map(constrainWell))
   sketch.push(...field.dots)
   kind = field.kind
   gravity.value = String(field.gravity)
