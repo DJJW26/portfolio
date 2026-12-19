@@ -1,0 +1,31 @@
+---
+import { illustration } from '../scripts/case-geometry'
+interface Props { slug: string }
+const { slug } = Astro.props
+// A sparse print of the same geometry is available before hydration and without JS.
+const lines: string[] = []
+const draw = illustration(slug, true)
+draw(0, 0, 0, 0, (points, color, alpha) => {
+  const path = points.map(([x,y]) => Math.round(x) + ',' + Math.round(y)).join(' ')
+  lines.push(`<polyline points="${path}" opacity="${Math.min(1, alpha).toFixed(2)}" stroke="var(--${color})"/>`)
+})
+---
+<div data-project-image data-case-art={slug} style={{ '--image-name': 'art-' + slug }} aria-hidden="true">
+  <svg viewBox="-500 -400 1000 800" fill="none" stroke-width="2" set:html={lines.join('')} />
+  <canvas></canvas>
+</div>
+<script>import '../scripts/case-art'</script>
+<style>
+  [data-case-art] {
+    position:relative;
+    width:min(100%, 42rem);
+    justify-self:center;
+    aspect-ratio:5/4;
+    background: radial-gradient(ellipse closest-side, color-mix(in srgb,var(--metal) calc(11% * var(--glow)),transparent), transparent);
+    touch-action:pan-y pinch-zoom;
+  }
+  :global(html[data-custom]) [data-case-art] { --accent:var(--art-accent); }
+  svg, canvas { position:absolute; inset:0; width:100%; height:100%; }
+  svg { filter:drop-shadow(0 0 6px color-mix(in srgb,var(--accent) 42%,transparent)); }
+  [data-painted] svg { display:none; }
+</style>

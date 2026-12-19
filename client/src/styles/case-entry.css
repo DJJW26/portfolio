@@ -1,0 +1,62 @@
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+
+  /* The markup alone provides a shared transition even before modules load.
+     With navigation events, only the selected row or article participates. */
+  html:not([data-motion="off"]):not([data-project-capture]) [data-project-title],
+  html:not([data-motion="off"]) [data-project-focus] [data-project-title] {
+    view-transition-name: var(--title-name);
+    view-transition-class: project-heading;
+  }
+
+  html:not([data-motion="off"]):not([data-project-capture]) [data-project-image],
+  html:not([data-motion="off"], [data-project-capture], [data-field-ready]) .project .form,
+  html:not([data-motion="off"]) [data-project-art] {
+    view-transition-name: var(--image-name);
+    view-transition-class: project-visual;
+  }
+
+  /* The scene continuously writes a pose name inline. During a capture the
+     chosen link owns that name, including when the field is mid-morph. */
+  canvas[data-field] { view-transition-class: project-visual; }
+  html[data-project-capture] canvas[data-field] {
+    view-transition-name: var(--image-name, none) !important;
+  }
+
+  ::view-transition-group(*) {
+    animation-duration: .58s;
+    animation-timing-function: cubic-bezier(.28,.08,.15,1);
+  }
+  ::view-transition-group(*.project-heading) { z-index: 2; }
+  ::view-transition-group(*.project-visual) { z-index: 1; }
+  ::view-transition-image-pair(*.project-visual) {
+    animation: project-arc .58s ease-in-out both;
+  }
+  ::view-transition-old(*.project-visual),
+  ::view-transition-new(*.project-visual) {
+    height: 100%;
+    object-fit: contain;
+  }
+  ::view-transition-old(root) { animation: page-out .28s ease-in both; }
+  ::view-transition-new(root) { animation: page-in .4s .14s ease-out both; }
+
+  /* A short entrance in browsers without cross-document transitions. */
+  @supports not (view-transition-class: project-visual) {
+    html[data-motion="auto"] .case-study { animation: page-in .32s ease-out; }
+    html[data-motion="auto"] .case-header [data-project-image] {
+      animation: art-in .45s ease-out;
+    }
+  }
+}
+
+@keyframes project-arc {
+  45% { translate: var(--art-inset, 0px) 0; scale: 1.24; }
+}
+@keyframes page-out { to { opacity: 0; } }
+@keyframes page-in { from { opacity: 0; } }
+@keyframes art-in { from { scale: .91; } }
+
+html[data-motion="off"]::view-transition-group(*),
+html[data-motion="off"]::view-transition-image-pair(*),
+html[data-motion="off"]::view-transition-old(*),
+html[data-motion="off"]::view-transition-new(*) { animation: none; }

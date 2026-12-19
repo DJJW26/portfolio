@@ -1,0 +1,84 @@
+---
+import { email, github, linkedin, local, name } from '../lib/site'
+interface Props { home: boolean }
+const { home } = Astro.props
+---
+<footer id="contact" class="contact">
+  <div class:list={["shell","contact-inner",{"closing":home}]}>
+    <div class="contact-line" aria-hidden="true"></div>
+    <h2>Contact</h2>
+    <div class="address">
+      <a class="contact-email" href={'mailto:' + email}>{email}</a>
+      <button type="button" class="copy" aria-label="Copy email address" title="Copy email address" hidden>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/>
+        </svg>
+      </button>
+      <span role="status"></span>
+    </div>
+    <div class="footer-links">
+      <a href={github}>GitHub</a>
+      <a href={linkedin}>LinkedIn</a>
+      <a href={local('playground/')}>Playground</a>
+      <a href={local('Divij-Jhunjhunwala-Resume.pdf')} download>Résumé PDF</a>
+      <button class="motion-button" type="button" aria-label="Turn motion off" data-motion-toggle hidden>Motion <span data-motion-state>Auto</span></button>
+    </div>
+    <div class="footer-name">
+      <span>{name}</span>
+      <span class="zone" hidden>Chennai, India · <time></time> IST</span>
+      <a href="#top">Back to top <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 15V1L2 7M8 1l6 6" stroke="currentColor" fill="none" stroke-width="1.5"/></svg></a>
+    </div>
+  </div>
+</footer>
+<style>
+
+  .contact .closing {min-height:84svh}
+  .contact h2 {font-size:1rem; font-weight:450; color:var(--muted); letter-spacing:normal; margin:0}
+  .address {display:flex; align-items:center; flex-wrap:wrap; gap:0 .6rem; margin-top:1.25rem}
+  .address .contact-email {margin:0;align-self:center; color:var(--ink);font-size:clamp(1.2rem,7.3vw,7.3rem); letter-spacing:-.062em; line-height:1.22;text-decoration:none}
+  .address .contact-email:is(:hover,:focus-visible) {color:var(--accent)}
+  .copy {width:44px;height:44px;border-radius:50%;border:1px solid var(--line);color:var(--ink);background:var(--frame);cursor:pointer;position:relative}
+  .copy:hover {border-color:currentColor;color:var(--accent)}
+  .copy svg {vertical-align:middle}
+  [role=status] {font:.8rem var(--mono);color:var(--ink)}
+  .zone {white-space:nowrap}
+  @media(max-width:780px){
+    .contact .closing {min-height:68svh}
+
+    .address {gap:.25rem .45rem}
+    .address .contact-email {font-size:clamp(1rem,6.9vw,3.5rem)}
+    .footer-name {padding-right:0;gap:.5rem 1.25rem}
+    .zone {width:100%}
+  }
+</style>
+<script>
+  const copy = document.querySelector<HTMLButtonElement>('#contact .copy')!
+  const address = document.querySelector<HTMLAnchorElement>('#contact .contact-email')!
+  const status = document.querySelector<HTMLElement>('#contact [role=status]')!
+  copy.hidden = false
+  let clear = 0
+  copy.onclick = async () => {
+    clearTimeout(clear)
+    try {
+      await navigator.clipboard.writeText(address.textContent!.trim())
+      status.textContent = 'Copied'
+      window.dispatchEvent(new Event('contact-copy'))
+      if (document.documentElement.dataset.motion === 'auto') {
+        copy.animate([{boxShadow:'0 0 0 0 var(--accent)'},{boxShadow:'0 0 0 24px transparent'}], {duration:620,easing:'ease-out'})
+      }
+    } catch {
+      window.getSelection()?.selectAllChildren(address)
+      status.textContent = 'Email selected. Use Copy to save it.'
+    }
+    clear = window.setTimeout(() => {status.textContent=''}, 2600)
+  }
+  const time = document.querySelector<HTMLTimeElement>('#contact time')!
+  const clock = new Intl.DateTimeFormat('en-GB', {hour:'2-digit',minute:'2-digit',timeZone:'Asia/Kolkata'})
+  function tick() {
+    time.textContent = clock.format(new Date())
+    time.dateTime = time.textContent
+    time.parentElement!.hidden = false
+    setTimeout(tick, 60000 - Date.now()%60000)
+  }
+  tick()
+</script>

@@ -1,0 +1,9 @@
+---
+import { local } from '../lib/site'
+interface Props { index: number }
+const { index } = Astro.props
+const still = local('art/form-'+index+'.webp')
+---
+<div class={'form form-'+index} style={{ '--poster': 'url("'+still+'")' }} data-pose={index} data-stage={index===0 ? '' : undefined} aria-hidden="true">
+  <img src={still} alt="" fetchpriority={index===0?'high':'auto'} loading={index===0?'eager':'lazy'} />
+</div>

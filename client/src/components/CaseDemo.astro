@@ -1,0 +1,225 @@
+---
+interface Props { slug: string }
+const { slug } = Astro.props
+const demos: Record<string, string[]> = {
+  flakefinder: ['Jest fixture', 'Which test still fails?', 'Retry the failing tests. Once a test passes, it drops out of the next run.'],
+  hookline: ['Local simulation', 'Replay a delivery', 'Change the greeting and replay the captured request. The simulated receiver echoes the edit here. No request leaves this page.'],
+  cloudsim: ['Recorded results', 'Compare placement policies', 'Choose a placement policy to compare energy use and service-level agreement (SLA) violations across the same 10 hosts and 16 VMs.'],
+  'speech-evaluation': ['Model workflow', 'How the speech analysis works', 'Follow each path from the uploaded speech video through the Flask backend. Select a signal to see what the model examines.'],
+  'parking-lot': ['Illustrative example', 'Parking availability', 'Try a simplified parking layout. Select a space to mark an arrival or departure and see the free count change. This example uses sample data.'],
+}
+const policies = [
+  ['Baseline','30.14','0%','0','0.00%','First-fit placement charges every host at maximum power, even under light load.'],
+  ['Round-Robin','21.65','28.2%','0','0.00%','Cycling through hosts spreads the load without moving running VMs.'],
+  ['PABFD','15.50','48.6%','0','0.00%','Choosing the smallest increase in power nearly halved energy use without any migrations.'],
+  ['MBFD','12.76','57.7%','1,298','3.00%','Consolidating VMs used the least energy, but introduced migrations and SLA violations.'],
+]
+const signals = [
+  ['Sentiment', 'Language', 'How positive or negative is the language in the speech?'],
+  ['Pitch', 'Voice', 'How does the speaker’s vocal pitch rise and fall during the speech?'],
+  ['Expression', 'Face', 'What emotional cues are visible in the speaker’s facial expressions?'],
+]
+const demo = demos[slug]
+---
+{demo && (
+  <section id="demo" tabindex="-1" class="shell experiment" data-demo={slug} aria-labelledby="demo-title" hidden>
+    <div>
+      <p class="eyebrow">{demo[0]}</p>
+      <h2 id="demo-title">{demo[1]}</h2>
+      <p class="hint">{demo[2]}</p>
+    </div>
+    <div class="diagram">
+      {slug === 'flakefinder' && (
+        <>
+          <table aria-label="Test attempts">
+            <thead><tr><th>Test</th><th>01</th><th>02</th><th>03</th></tr></thead>
+            <tbody>
+              {['flaky-counter', 'always-fail'].map((test) => (
+                <tr><th scope="row">{test}</th><td>Fail</td><td>·</td><td>·</td></tr>
+              ))}
+            </tbody>
+          </table>
+          <div class="actions">
+            <button class="action" type="button" data-retry>Retry failures</button>
+            <output>Attempt 1 · Both tests failed.</output>
+          </div>
+        </>
+      )}
+      {slug === 'hookline' && (
+        <form>
+          <div class="path">POST /hooks/demo?source=local</div>
+          <div class="diff">
+            <code>{'− {"hello":"world"}'}</code>
+            <label>{'+ {"hello":"'}<input aria-label="New greeting" maxlength="30" value="hookline" autocomplete="off" spellcheck="false" />{'"' + '}'}</label>
+          </div>
+          <div class="actions">
+            <button class="action" type="submit">Replay</button>
+            <output>Waiting for replay</output>
+          </div>
+        </form>
+      )}
+      {slug === 'cloudsim' && (
+        <>
+          <div class="bars" role="group" aria-label="Placement policy">
+            {policies.map(([policy,kwh,saved,migrations,sla,note], i) => (
+              <button type="button" aria-pressed={i === 2 ? 'true' : 'false'} data-note={note}
+                data-result={saved+' saved · '+migrations+' migrations · '+sla+' SLA violation'}>
+                <span>{policy}</span>
+                <span class="bar" style={{ '--length': +kwh / +policies[0][1] * 100 + '%' }}></span>
+                <span>{kwh} kWh</span>
+              </button>
+            ))}
+          </div>
+          <div class="readout" role="status" aria-atomic="true"><strong></strong><p></p></div>
+        </>
+      )}
+      {slug === 'speech-evaluation' && (
+        <>
+          <div class="path">Video upload <span>→</span> Python / Flask</div>
+          <div class="branches" role="group" aria-label="Analysis path">
+            {signals.map(([name, source, note], i) => (
+              <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} data-note={note} data-result={name === 'Expression' ? 'Facial emotion recognition' : name === 'Pitch' ? 'Pitch detection' : 'Sentiment analysis'}>
+                <small>{source}</small>{name}
+              </button>
+            ))}
+          </div>
+          <div class="readout" role="status" aria-atomic="true"><strong></strong><p></p></div>
+        </>
+      )}
+      {slug === 'parking-lot' && (
+        <>
+          <div class="lot" role="group" aria-label="Occupied spaces">
+            {Array.from({ length: 10 }, (_, i) => (
+              <button type="button" aria-label={'Space ' + (i+1) + ' occupied'} aria-pressed={[0,2,3,6,8,9].includes(i) ? 'true' : 'false'}>
+                {String(i+1).padStart(2,'0')}
+                <svg viewBox="0 0 30 52" aria-hidden="true">
+                  <rect x="2" y="1" width="26" height="50" rx="7" fill="currentColor" />
+                  <path d="M5 11Q15 6 25 11L22 19H8ZM5 42Q15 45 25 42L22 36H8ZM5 15L7 20V35L5 39ZM25 15L23 20V35L25 39Z" fill="var(--frame)" />
+                </svg>
+              </button>
+            ))}
+          </div>
+          <output></output>
+        </>
+      )}
+    </div>
+  </section>
+)}
+<script>
+  const demo = document.querySelector<HTMLElement>('[data-demo]')
+  if (demo) {
+    const output = demo.querySelector('output')
+    const buttons = [...demo.querySelectorAll('button')]
+    if (demo.dataset.demo === 'flakefinder' && output) {
+      const retry = buttons[0]
+      const [flaky, persistent] = demo.querySelectorAll<HTMLTableRowElement>('tbody tr')
+      let attempt = 1
+      retry.onclick = () => {
+        attempt = attempt === 3 ? 1 : attempt + 1
+        flaky.cells[2].textContent = attempt > 1 ? 'Pass' : '·'
+        flaky.cells[2].classList.toggle('pass', attempt > 1)
+        flaky.cells[3].textContent = attempt === 3 ? '—' : '·'
+        persistent.cells[2].textContent = attempt > 1 ? 'Fail' : '·'
+        persistent.cells[3].textContent = attempt === 3 ? 'Fail' : '·'
+        retry.textContent = attempt === 3 ? 'Start over' : 'Retry failures'
+        output.value = ['Attempt 1 · Both tests failed.', 'Attempt 2 · flaky-counter recovered.', 'Exit code 1 · always-fail still fails.'][attempt - 1]
+      }
+    }
+    if (demo.dataset.demo === 'hookline' && output) {
+      const field = demo.querySelector('input')!
+      field.oninput = () => { output.value = 'Waiting for replay' }
+      demo.querySelector('form')!.onsubmit = (event) => {
+        event.preventDefault()
+        output.value = 'HTTP 200 · ' + JSON.stringify({ hello: field.value })
+      }
+    }
+    if (demo.dataset.demo === 'parking-lot' && output) {
+      const count = () => {
+        const used = buttons.filter(b => b.getAttribute('aria-pressed') === 'true').length
+        output.value = (buttons.length - used) + ' free · ' + used + ' occupied'
+      }
+      for (const space of buttons) space.onclick = () => {
+        space.setAttribute('aria-pressed', String(space.getAttribute('aria-pressed') !== 'true'))
+        count()
+      }
+      count()
+    }
+    const readout = demo.querySelector('.readout')
+    if (readout) {
+      function select(button: HTMLButtonElement) {
+        buttons.forEach(b => b.setAttribute('aria-pressed', String(b === button)))
+        readout!.querySelector('strong')!.textContent = button.dataset.result!
+        readout!.querySelector('p')!.textContent = button.dataset.note!
+      }
+      buttons.forEach(b => b.onclick = () => select(b))
+      select(buttons.find(b => b.getAttribute('aria-pressed') === 'true')!)
+    }
+    demo.hidden = false
+    document.querySelector('.case-actions a[href="#demo"]')?.removeAttribute('hidden')
+  }
+</script>
+<style>
+  .experiment {
+    display:grid; gap:2rem; align-items:center; border-block:1px solid var(--line);
+    padding-block:clamp(2rem,4vw,4rem); overflow-wrap:anywhere;
+  }
+  h2 { font-size:clamp(2rem,3.4vw,3.4rem); font-weight:550; letter-spacing:-.06em; line-height:1.03; margin:.65rem 0 1rem; text-wrap:balance; }
+  .hint { max-width:49ch; color:var(--muted); text-wrap:pretty; }
+  .diagram {
+    min-width:0; padding:clamp(.65rem,2.5vw,2.5rem); border:1px solid var(--line);
+    background:radial-gradient(ellipse at 50% 0,var(--wash),transparent 75%),var(--panel);
+    font:clamp(.74rem,2.6vw,.9rem)/1.55 var(--mono);
+  }
+  button { cursor:pointer; min-height:46px; color:var(--muted); border:0; background:transparent; }
+  button:hover { color:var(--ink); background:var(--wash); }
+  button[aria-pressed="true"], .pass, output, strong, .path span { color:var(--accent); }
+  output { display:block; }
+  strong { font-weight:400; }
+  .readout, .actions { border-top:1px solid var(--line); padding-top:1.25rem; margin-top:1.25rem; }
+  .readout p { font:1rem/1.48 var(--display); margin-top:.5rem; text-wrap:pretty; }
+  .actions { display:flex; flex-wrap:wrap; gap:1rem; align-items:center; }
+  .actions output { flex:1 1 14rem; min-width:0; }
+  .action { padding:.7rem 1.2rem; border:1px solid var(--accent); border-radius:3rem; color:var(--accent); }
+  .action:hover { background:var(--accent); color:var(--on-accent); }
+  table { border-collapse:collapse; width:100%; }
+  th, td { padding:.75rem 0; text-align:center; font-weight:400; }
+  th { color:var(--muted); }
+  th:first-child { text-align:left; }
+  td { width:17%; }
+  tr { border-bottom:1px solid var(--line); }
+  tr:last-child { border:0; }
+  .path { text-align:center; }
+  .diff { display:grid; justify-content:center; gap:.5rem; margin-top:1.5rem; }
+  .diff code { color:var(--muted); font:inherit; }
+  input { padding:0 .25rem; color:var(--accent); background:var(--frame); border:0; border-bottom:1px solid; font:1rem var(--mono); width:clamp(6.8rem,27vw,12rem); height:44px; }
+  .bars button { display:grid; width:100%; grid-template-columns:11ch 1fr 9ch; align-items:center; gap:.6rem; padding:0; text-align:left; }
+  .bars [aria-pressed=true] span:first-child { text-decoration:underline; text-underline-offset:.3em; }
+  .bar { height:.75rem; background:var(--line); }
+  .bar::before { display:block; content:''; width:var(--length); height:100%; background:currentColor; }
+  .branches { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); position:relative; }
+  .branches::before { content:''; position:absolute; top:1.5rem; inset-inline:16.666%; border-top:1px solid var(--line); }
+  .branches button { padding:0 0 .6rem; }
+  .branches button::before { display:block; content:''; width:1px; height:1.5rem; margin:1.5rem auto .5rem; background:currentColor; }
+  .branches button:nth-child(2)::before { height:2.5rem; margin-top:.5rem; }
+  .branches small { display:block; margin-bottom:.2rem; color:var(--muted); font-size:inherit; }
+  .branches button[aria-pressed=true] { box-shadow:inset 0 -1px currentColor; }
+  .lot { display:grid; grid-template-columns:repeat(5,1fr); row-gap:2rem; margin-block:.5rem 1.5rem; }
+  .lot button { border-inline-start:1px solid var(--line); }
+  .lot button:nth-child(5n) { border-inline-end:1px solid var(--line); }
+  .lot svg { display:block; width:clamp(1.5rem,4vw,2rem); margin:.4rem auto; }
+  .lot [aria-pressed=false] svg { visibility:hidden; }
+  /* The mobile dock sits below the demo, so leave room for its controls. */
+  @media(max-width:780px) {
+    .experiment { scroll-margin-top:0; }
+  }
+  @media(max-width:480px) and (max-height:680px) {
+    .experiment { padding-block:1.25rem; gap:1rem; }
+  }
+  .lot + output { text-align:center; }
+  @media (min-width:900px) {
+    .experiment { grid-template-columns:2fr 3fr; gap:5vw; }
+    .diagram { font-size:clamp(.8rem,1vw,.91rem); }
+    .readout { min-height:8rem; }
+  }
+  @media (max-width:380px) { .branches button { font-size:.68rem; } }
+</style>

@@ -1,0 +1,190 @@
+---
+const themes = [
+  ['Orbit','#06080d','#f2f5fa','#82f6ec','#ae8aff'],
+  ['Neon','#070612','#f3f4ff','#50ffcb','#b446ff'],
+  ['Laser','#10051b','#fff0ff','#ff56bb','#00eaff'],
+  ['Acid','#080b07','#f5fcea','#c2ff38','#4bfd87'],
+  ['Ember','#160a07','#fff1dc','#ff9464','#ff4227'],
+  ['Neom','#080b12','#f2f5fa','#00ffd1','#8b5cff'],
+  ['Supernova','#100713','#fff2f7','#ff3877','#ffb347'],
+  ['Glacier','#060d18','#f1faff','#63dfff','#e0f7ff'],
+  ['Radioactive','#080b06','#f4ffe9','#b6ff00','#00ff88'],
+  ['Obsidian','#050505','#f5f5f5','#ffffff','#878787'],
+  ['Solaris','#110b06','#fff8ee','#ff991c','#ffe39b'],
+  ['Porcelain','#f3f2ee','#16171c','#343dc8','#8070f6'],
+]
+const labels=['Background','Text','Accent','Light']
+---
+<button id="palette-open" popovertarget="palette" aria-label="Customize colors" title="Customize colors" hidden><span></span></button>
+<section popover="auto" id="palette" aria-labelledby="palette-name">
+  <header>
+    <h2 id="palette-name">Color studio</h2>
+    <button id="studio-jump" hidden>Adjust ↓</button>
+    <button aria-label="Close colors" popovertarget="palette" popovertargetaction="hide">×</button>
+  </header>
+  <div class="actions">
+    <button id="random-theme">Shuffle</button>
+    <button id="save-theme">Save</button>
+    <button id="share-theme">Copy link</button>
+  </div>
+  <input id="theme-url" type="url" aria-label="Share this theme" readonly hidden />
+  <div class="saved" hidden>
+    <span>Saved themes</span>
+    <div id="saved-themes"></div>
+  </div>
+  <div class="presets">
+    {themes.map(([name,bg,ink,accent,metal])=>(
+      <button data-theme={[bg,ink,accent,metal].join(',')} style={`--a:${accent};--m:${metal};--b:${bg}`}>
+        <i></i>{name}
+      </button>
+    ))}
+  </div>
+  {labels.map((label,i)=>(
+    <div class="tone">
+      <label for={'tone-'+i}>{label}</label>
+      <input type="range" min="0" max="359" aria-label={label+' hue'} />
+      <input type="text" maxlength="7" autocapitalize="off" enterkeyhint="done" spellcheck="false" autocomplete="off" aria-label={label+' hex'} />
+      <input type="color" id={'tone-'+i} value={themes[0][i+1]} />
+    </div>
+  ))}
+  <label class="protect">
+    <input type="checkbox" id="contrast" checked />
+    Auto contrast
+  </label>
+  <div class="intensity">
+    <label for="glow">Glow</label>
+    <input id="glow" type="range" min="0" max="150" value="100" />
+    <output for="glow">100%</output>
+  </div>
+  <div class="intensity">
+    <label for="density">Particles</label>
+    <input id="density" type="range" aria-label="Particle density" min="40" max="100" value="100" />
+    <output for="density">100%</output>
+  </div>
+  <div class="quality" role="group" aria-label="Rendering quality">
+    <span>Quality</span>
+    {['Auto','Performance','Ultra'].map(name=>
+      <button data-quality-option={name.toLowerCase()}>{name}</button>
+    )}
+  </div>
+  <footer><small role="status"></small><button id="reset-theme">Reset</button></footer>
+</section>
+<style>
+  button, input, label { cursor:pointer }
+  button { background:none; border:0; color:inherit }
+  #palette-open {
+    position:fixed; z-index:9; bottom:max(12px,env(safe-area-inset-bottom)); right:max(12px,env(safe-area-inset-right));
+    width:44px; height:44px; display:grid; place-items:center; border-radius:50%;
+    box-shadow:0 4px 16px #0003; background:#10131af5; border:1px solid #ffffff3b;
+  }
+  #palette-open span {
+    width:23px; height:23px; border-radius:50%;
+    background:conic-gradient(#ff7da0,#ffdd82,#94ffa8,#5beaff,#987aff,#ff7da0);
+    mask:radial-gradient(transparent 39%,black 44%);
+  }
+  #palette-open:hover { border-color:#fff9 }
+  #palette { z-index: 10;
+    --edge:#ffffff24; --sub:#c6ceda; --warn:#ffbd82; --surface:#10131a;
+    color-scheme:dark; color:#f2f6ff; background:var(--surface);
+    position:fixed; inset:auto max(12px,env(safe-area-inset-right)) max(64px,calc(env(safe-area-inset-bottom) + 52px)) auto;
+    margin:0; width:min(400px,100vw - 24px); max-height:calc(100dvh - 80px - env(safe-area-inset-bottom));
+    overflow:auto; overscroll-behavior:contain; padding:8px clamp(10px,4vw,18px);
+    border:1px solid var(--edge); border-radius:20px; box-shadow:0 18px 65px #0005; font-size:14px; scrollbar-width:thin; scroll-padding-block:50px;
+  }
+  @media (min-width:781px) {
+    #palette[data-left] { right:auto; left:max(12px,env(safe-area-inset-left)); bottom:20px; }
+  }
+  #palette[data-light] {
+    --edge:#13182330; --sub:#445063; --warn:#922e00; --surface:#fafaff;
+    color-scheme:light; color:#111729;
+  }
+  #palette :focus-visible, #palette-open:focus-visible { outline:2px solid currentColor; outline-offset:1px }
+  #palette-open:focus-visible { outline-color:white; box-shadow:0 0 0 5px #10131a }
+  header, footer, .tone, .intensity { display:flex; align-items:center; justify-content:space-between; gap:8px }
+  h2 { font-size:18px; font-weight:570; letter-spacing:-.04em }
+  header button { font-size:24px; line-height:1; width:44px; height:44px; margin-right:-8px }
+  #studio-jump { width:auto; margin-left:auto; color:var(--sub); font-size:13px; padding:0 8px }
+  header, footer { position:sticky; z-index:1; background:var(--surface) }
+  header { top:-8px }
+  footer { bottom:-8px }
+  .actions, .quality { display:flex; gap:5px; align-items:center }
+  .actions button, .quality button {
+    flex:auto; border:1px solid var(--edge); border-radius:9px; font-size:13px; min-height:40px;
+    background:color-mix(in srgb,currentColor 4%,transparent);
+  }
+  .quality { border-top:1px solid var(--edge); padding-block:6px }
+  .quality span { font-size:13px; width:78px }
+  .quality button { font-size:12px; padding:0 4px }
+  .quality button[aria-pressed=true], .actions button:hover, .quality button:hover {
+    color:var(--surface); background:var(--sub);
+  }
+  .saved { margin-top:8px; font-size:12px; color:var(--sub) }
+  #saved-themes { display:flex; flex-wrap:wrap; gap:4px; margin-top:4px }
+  #saved-themes :global(button) {
+    border:1px solid var(--edge); border-radius:10px; width:46px; height:40px; cursor:pointer;
+    background:linear-gradient(120deg,var(--b) 32%,var(--a) 33% 65%,var(--m) 66%);
+  }
+  #saved-themes :global([aria-pressed=true]) { border-color:currentColor; box-shadow:0 0 0 1px currentColor }
+  .protect { width:100%; display:flex; gap:10px; align-items:center; min-height:44px; border-top:1px solid var(--edge) }
+  #contrast { width:17px; height:17px; accent-color:var(--sub) }
+  #theme-url { width:100%; font-size:16px; height:40px }
+  .presets { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin:8px 0 14px }
+  .presets button {
+    display:flex; gap:6px; align-items:center; justify-content:center; border-radius:10px; min-height:42px;
+    border:1px solid var(--edge); font-size:12px; padding:0;
+  }
+  .presets button:hover, .presets button[aria-pressed=true] { border-color:currentColor; background:color-mix(in srgb,currentColor 6%,transparent) }
+  .presets i { height:16px; width:16px; border-radius:50%; background:linear-gradient(130deg,var(--a) 40%,var(--b) 41% 57%,var(--m) 58%) }
+  .tone, .intensity { min-height:50px; border-top:1px solid var(--edge) }
+  label { width:78px; font-size:13px }
+  input { margin:0; min-width:0; border:0; padding:0; color:inherit; background:transparent; border-radius:6px }
+  input[type=text], output { font:14px var(--mono); color:var(--sub); text-align:center }
+  input[type=text] { width:70px; height:38px; cursor:text }
+  input[type=range] {
+    --track:linear-gradient(to right,#ff5757,#ffd644,#52fb62,#4effff,#6262ff,#f565ff,#ff5757);
+    flex:1; height:44px; appearance:none; background:var(--track) center / 100% 6px no-repeat;
+    touch-action:pan-y;
+  }
+  input[type=range]::-webkit-slider-thumb { appearance:none; width:16px; height:16px; border:2px solid white; background:#18191b; border-radius:50%; box-shadow:0 1px 4px #0008 }
+  input[type=range]::-moz-range-thumb { width:12px; height:12px; border:2px solid white; background:#18191b; border-radius:50%; box-shadow:0 1px 4px #0008 }
+  input[type=color] { width:38px; height:44px; padding:7px 4px; appearance:none }
+  input::-webkit-color-swatch-wrapper { padding:0 }
+  input::-webkit-color-swatch { border:1px solid var(--sub); border-radius:8px }
+  input::-moz-color-swatch { border:1px solid var(--sub); border-radius:8px }
+  #glow, #density { --track:linear-gradient(to right,var(--edge),#ae8aff,#82f6ec) }
+  output { width:48px; text-align:right }
+  footer { border-top:1px solid var(--edge); padding-top:4px }
+  small { color:var(--sub); font-size:12px }
+  small[data-warning] { color:var(--warn) }
+  footer button { text-decoration:underline; text-underline-offset:4px; font-size:13px; min-height:44px }
+  @media (pointer:coarse) { input[type=text] { font-size:16px; width:74px } }
+  @media (max-width:780px) {
+    #palette[data-high] { top:max(8px,env(safe-area-inset-top)); bottom:auto; max-height: min(52dvh, calc(100dvh - 76px)); }
+    .tone, .intensity { min-height:44px }
+    .presets { margin:4px 0 8px; }
+    .presets button { min-height:36px; }
+    #palette { padding-block:4px; }
+    header { top:-4px }
+    footer { bottom:-4px }
+    header button, footer button { min-height:38px; height:38px }
+  }
+  @media (max-width:365px) {
+    .presets button { flex-direction:column; font-size:11px; min-height:50px }
+    .presets i { width:36px; height:9px; border-radius:6px }
+    .quality span { width:auto; font-size:12px }
+    .quality button { font-size:11px }
+    .tone, .intensity, .presets button { gap:4px }
+    label { font-size:12px; width:70px }
+  }
+</style>
+<style is:global>
+  /* Keep the original material and light colors available to the renderer. */
+  html[data-protected] body { --accent:var(--readable-accent) }
+  html[data-protected] .form { --accent:var(--art-accent) }
+  @media (prefers-reduced-motion:no-preference) {
+    html[data-recolor], html[data-recolor] :is(.masthead, .primary-action, .hero h1, .hero h1 span, .hero-intro, .eyebrow, .role-period, .text-link, .contact-email) {
+      transition:color .24s ease, background-color .24s ease, border-color .24s ease, text-shadow .24s ease;
+    }
+  }
+</style>
+<script>import '../scripts/palette'</script>

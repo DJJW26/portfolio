@@ -1,0 +1,14 @@
+---
+import Site from '../../layouts/Site.astro'
+import ProjectRow from '../../components/ProjectRow.astro'
+import { publishedProjects } from '../../lib/site'
+const projects = await publishedProjects()
+---
+<Site title="Work · Divij Jhunjhunwala" description="Divij Jhunjhunwala’s developer tools, simulations and apps">
+  <header class="shell page-intro">
+    <h1>Work</h1>
+  </header>
+  <section class="shell work-archive" aria-label="Projects">
+    {projects.map((project, index) => <ProjectRow project={project} heading="h2" flip={index % 2 === 1} />)}
+  </section>
+</Site>

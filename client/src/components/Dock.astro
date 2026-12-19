@@ -1,0 +1,235 @@
+---
+import Commands from './Commands.astro'
+import { local } from '../lib/site'
+
+interface Props { home: boolean }
+const { home } = Astro.props
+const path = Astro.url.pathname
+const items = [
+  ['Work', 'work/', 'projects'],
+  ['Experience', '#experience', 'experience'],
+  ['About', '#about', 'about'],
+  ['Contact', '#contact', 'contact'],
+  ['Playground', 'playground/', 'playground'],
+]
+---
+
+<Commands />
+<header class="masthead" data-home={home ? 'true' : undefined} data-docked={home ? 'true' : undefined}>
+  <div class="shell mast-inner">
+    <a class="brand" href={local()} aria-label="Divij Jhunjhunwala, home">DJ</a>
+    <nav aria-label="Main navigation">
+      {items.map(([label, dest, id]) => (
+        <a href={local(dest)} class={'nav-' + id} data-section={id}
+          aria-current={path.startsWith(local(dest)) ? (path === local(dest) ? 'page' : 'location') : undefined}>
+          {label}
+        </a>
+      ))}
+      <i aria-hidden="true"></i>
+    </nav>
+    <div class="utilities">
+      <a class="nav-resume" href={local('Divij-Jhunjhunwala-Resume.pdf')} download aria-label="Download résumé">
+        <span>Résumé</span>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <path d="M8 1v9m-4-4 4 4 4-4M2 10v4h12v-4"/>
+        </svg>
+      </a>
+      <button id="commands-open" type="button" aria-label="Open command palette" aria-haspopup="dialog"
+        aria-controls="commands" aria-keyshortcuts="Meta+K Control+K" title="Search commands (Ctrl or ⌘ K)" hidden>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <circle cx="6.75" cy="6.75" r="5" /><path d="m10.5 10.5 4 4"/>
+        </svg>
+        <kbd>Ctrl K</kbd>
+      </button>
+    </div>
+    <div class="progress" aria-hidden="true"></div>
+  </div>
+</header>
+
+<style>
+  .masthead { pointer-events:none; }
+  .mast-inner { position:relative; pointer-events:auto; }
+  .brand, .utilities, #commands-open { display:flex; align-items:center; min-height:44px; }
+  .utilities { justify-self:end; gap:clamp(.65rem,1.55vw,1.5rem); }
+  #commands-open {
+    justify-content:center; gap:.45rem; padding:0; color:var(--muted); cursor:pointer;
+    border:none; background:none; min-width:40px;
+  }
+  #commands-open:hover { color:var(--accent); }
+  kbd { font: .69rem/1.75 var(--mono); padding-inline:.35rem; border-radius:3px; border:1px solid var(--line); white-space:nowrap; }
+  .mast-inner nav { position:relative; gap:clamp(.75rem,2.4vw,2.5rem); }
+  nav i {
+    position:absolute; left:0; bottom:2px; height:2px; width:var(--marker-width,0);
+    transform:translateX(var(--marker-x,0)); border-radius:1px; background:var(--accent);
+  }
+  .progress {
+    position:absolute; bottom:-1px; left:0; right:0; height:1px; opacity:.63;
+    background:linear-gradient(90deg,var(--metal),var(--accent)); transform-origin:left; transform:scaleX(0);
+  }
+  [data-docked] { background:transparent; border-color:transparent; height:calc(4.5rem + 1px); }
+  [data-docked] .mast-inner {
+    top:12px; width:min(100% - 2rem,46rem); min-height:54px; padding-inline:1.25rem;
+    grid-template-columns:auto 1fr auto; gap:1rem;
+    background:color-mix(in srgb,var(--frame) 85%,transparent);
+    -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px);
+    border-bottom:1px solid var(--line); border-radius:5px;
+  }
+  [data-docked] nav { justify-content:center; gap:1.5rem; }
+  [data-docked] .brand { font-size:1.36rem; }
+  [data-docked] .progress { inset-inline:1.6rem; }
+  [data-docked][data-down] .mast-inner:not(:hover,:focus-within) { transform:scale(.97); }
+  @media (min-width:781px) and (max-width:960px) {
+    .mast-inner { grid-template-columns:auto 1fr auto; }
+    .mast-inner nav { justify-content:center; }
+  }
+  @media (max-width:780px) {
+    [data-docked] { height:calc(4rem + 1px); }
+    /* Reserve space only while the dock is present. Otherwise focusing the
+       landing links can move the page and hide the link being activated. */
+    :global(html:has(.masthead:not([data-home]), .masthead[data-revealed])) {
+      scroll-padding-bottom:calc(70px + env(safe-area-inset-bottom));
+    }
+    :global(.contact .contact-inner) { padding-bottom:calc(5.25rem + env(safe-area-inset-bottom)); }
+    .mast-inner { width:calc(100% - 1.5rem); grid-template-columns:auto 1fr auto; gap:.5rem; }
+    .mast-inner nav { gap:2.1vw; justify-content:center; }
+    .mast-inner nav a, .nav-resume { font-size:clamp(.75rem,2.4vw,.875rem); }
+    .utilities { gap:0; }
+    kbd { display:none; }
+    .nav-resume { justify-content:center; min-width:40px; }
+    [data-docked] .mast-inner {
+      position:fixed; top:auto; bottom:max(10px,env(safe-area-inset-bottom)); left:max(10px,env(safe-area-inset-left));
+      right:calc(52px + max(12px,env(safe-area-inset-right))); width:auto; max-width:35rem;
+      min-height:50px; padding-inline:12px 5px; gap:4px;
+    }
+    [data-docked] nav { justify-content:space-evenly; gap:0; }
+    [data-docked] nav a { justify-content:center; padding-inline:4px; }
+    [data-docked] .nav-resume, [data-docked] .nav-playground { display:none; }
+  }
+  @media (max-width:600px) {
+    .mast-inner .nav-playground, .nav-resume span { display:none; }
+    .mast-inner nav { justify-content:space-evenly; gap:0; }
+    .mast-inner nav a { justify-content:center; min-width:40px; }
+  }
+  @media (max-width:440px) {
+    .mast-inner { width:calc(100% - 1rem); gap:2px; }
+    .mast-inner nav a { font-size:clamp(.72rem,3.25vw,.86rem); }
+    .brand { font-size:1.32rem; }
+    [data-docked] .brand { display:none; }
+    [data-docked] .mast-inner { grid-template-columns:1fr auto; padding-inline:6px 2px; gap:0; }
+    [data-docked] nav a { padding-inline:2px; }
+  }
+  @media (max-width:355px) {
+    #commands-open, .nav-resume { min-width:34px; }
+    .mast-inner nav a { min-width:36px; font-size:.7rem; }
+  }
+  /* Keep the hero and its WebGL coordinates independent of the dock. */
+  .masthead[data-home] {
+    position:fixed; inset:0 0 auto; height:0; border:0;
+    --entry-offset:-12px;
+  }
+  @media (max-width:780px) {
+    .masthead[data-home] { --entry-offset:12px; }
+  }
+  /* Keep the links tabbable. Touch focus on a link must not pin the dock. */
+  @media (scripting:enabled) {
+    [data-home]:not([data-revealed]):not(:has(:focus-visible)) .mast-inner {
+      opacity:0; pointer-events:none; translate:0 var(--entry-offset);
+    }
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    :global(html:not([data-motion=off])) nav i { transition:transform .24s ease,width .24s ease; }
+    :global(html:not([data-motion=off])) .mast-inner {
+      transition:opacity .2s ease,translate .28s cubic-bezier(.2,.75,.24,1),transform .22s ease,background-color .25s ease,box-shadow .25s ease;
+    }
+    :global(html:not([data-motion=off])) [data-home] .mast-inner:has(:focus-visible) { transition:none; }
+  }
+</style>
+
+<script>
+  const header = document.querySelector<HTMLElement>('.masthead')!
+  const nav = header.querySelector('nav')!
+  const links = Array.from(nav.querySelectorAll('a'))
+  const home = header.hasAttribute('data-home')
+  const mobile = matchMedia('(max-width:780px)')
+  const sections = home
+    ? links.map(link => ({ link, section: document.getElementById(link.dataset.section!) }))
+    : []
+  const progress = header.querySelector<HTMLElement>('.progress')!
+  let current = nav.querySelector<HTMLAnchorElement>('a[aria-current]')
+  let previousY = 0
+  let previousWidth = innerWidth
+  let atFooter = false
+  let queued = false
+  let peeking = false
+
+  function positionMarker() {
+    const active = nav.querySelector<HTMLAnchorElement>('a[aria-current]')
+    // offsetLeft is measured before the dock's down-scroll scale.
+    nav.style.setProperty('--marker-x', (active?.offsetLeft || 0) + 'px')
+    nav.style.setProperty('--marker-width', (active?.offsetWidth || 0) + 'px')
+  }
+
+  function update() {
+    queued = false
+    const end = document.documentElement.scrollHeight - innerHeight
+    // Preserve Contact on rotation, leaving ordinary scrolling and address bar
+    // height changes to the browser.
+    if (atFooter && innerWidth !== previousWidth) window.scrollTo({ top:end, behavior:'instant' })
+    previousWidth = innerWidth
+    const y = Math.max(0, scrollY)
+    atFooter = end > 0 && y >= end - 1
+    const docked = home || y > 80
+    if (home) {
+      const threshold = mobile.matches ? Math.min(32, innerHeight * .045) : innerHeight * .08
+      if (mobile.matches || y >= threshold) peeking = false
+      header.toggleAttribute('data-revealed', peeking || y >= threshold)
+    }
+    const changed = docked !== header.hasAttribute('data-docked')
+    let next = current
+    if (sections.length) {
+      next = null
+      for (const { section, link } of sections) {
+        if (section && (section.getBoundingClientRect().top <= innerHeight * .38 || y >= end - 1)) next = link
+      }
+    }
+    header.toggleAttribute('data-docked', docked)
+    if (Math.abs(y - previousY) > 5) {
+      header.toggleAttribute('data-down', y > previousY)
+      previousY = y
+    }
+    if (changed || current !== next) {
+      current?.removeAttribute('aria-current')
+      next?.setAttribute('aria-current', next.pathname === location.pathname && !next.hash ? 'page' : 'location')
+      current = next
+      positionMarker()
+    }
+    progress.style.transform = 'scaleX(' + (end > 0 ? Math.min(1, y / end) : 0) + ')'
+  }
+
+  function queueUpdate() {
+    if (!queued) requestAnimationFrame(update)
+    queued = true
+  }
+  if (home) {
+    // A short entry zone opens into a wider corridor for reaching the links.
+    window.addEventListener('pointermove', event => {
+      if (event.pointerType !== 'mouse' || mobile.matches || event.buttons || scrollY >= innerHeight * .08) return
+      const nearEdge = event.clientY <= (peeking ? 86 : 24)
+      if (nearEdge !== peeking) {
+        peeking = nearEdge
+        queueUpdate()
+      }
+    }, { passive:true })
+    document.addEventListener('pointerleave', () => {
+      peeking = false
+      queueUpdate()
+    })
+  }
+  const resize = new ResizeObserver(() => { positionMarker(); queueUpdate() })
+  resize.observe(nav)
+  resize.observe(document.body)
+  window.addEventListener('scroll', queueUpdate, { passive: true })
+  window.addEventListener('resize', queueUpdate)
+  window.addEventListener('pageshow', queueUpdate)
+  update()
+</script>

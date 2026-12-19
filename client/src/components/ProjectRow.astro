@@ -1,0 +1,45 @@
+---
+import Form from "./Form.astro"
+import type { CollectionEntry } from 'astro:content'
+import { local } from '../lib/site'
+import '../styles/project-motion.css'
+import '../styles/case-entry.css'
+
+interface Props {
+  project: CollectionEntry<'projects'>
+  flip?: boolean
+  pose?: number
+  heading?: 'h2' | 'h3'
+}
+const { project, pose, flip = false, heading: Heading = 'h3' } = Astro.props
+const { art, title, summary, stack } = project.data
+const href = local('work/' + project.id + '/')
+const actions: Record<string,string> = {
+  flakefinder: 'Retry the tests',
+  hookline: 'Replay a webhook',
+  cloudsim: 'Compare the results',
+  'speech-evaluation': 'Explore the models',
+  'parking-lot': 'Try the parking lot',
+}
+const action = actions[project.id] ?? 'View project'
+---
+<article data-project-id={project.id} style={{ '--image-name': 'art-' + project.id }} class:list={['project', { flip, 'text-only': !art }]}>
+  {pose ? <Form index={pose} /> : art && (
+    <a class="project-art" data-project-depth data-project-image href={href} aria-label={'Open ' + title} tabindex="-1">
+      <div class="project-art-viewport">
+        <img src={local('art/' + art)} width="960" height="640" alt="" loading="lazy" decoding="async" />
+        <span class="project-art-scan"></span>
+      </div>
+    </a>
+  )}
+  <div class="project-copy">
+    <Heading class="project-title" data-project-title style={{ '--title-name': 'title-' + project.id }}><a href={href}>{title}</a></Heading>
+    <p class="summary">{summary}</p>
+    <ul class="stack" aria-label="Technologies">
+      {stack.map((item) => <li>{item}</li>)}
+    </ul>
+    <a class="text-link" href={href} aria-label={action + ' · ' + title}>{action}</a>
+  </div>
+</article>
+
+<script>import '../scripts/project-motion';</script>
