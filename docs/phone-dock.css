@@ -1,3 +1,6 @@
+/* Round only the floating navigation, including its mobile surface. */
+#top [data-docked] .mast-inner { border-radius: 999px; }
+
 /* Keep the hit boxes full height while shrinking the painted surfaces. */
 @media (max-width: 780px) {
   #top {
@@ -29,7 +32,7 @@
     position: absolute;
     inset: 4px 0;
     z-index: -1;
-    border-radius: 5px;
+    border-radius: inherit;
     background: var(--frame);
     background: color-mix(in srgb, var(--frame) 95%, transparent);
     box-shadow: inset 0 0 0 1px var(--line);
@@ -37,7 +40,7 @@
   }
   #top [data-docked] nav a { font-size: clamp(.7rem, 3.15vw, .8rem); }
   #top [data-docked] nav i { bottom: 7px; height: 1px; }
-  #top [data-docked] .progress { bottom: 4px; inset-inline: 5px; }
+  #top [data-docked] .progress { bottom: 4px; inset-inline: 18px; }
   #top [data-docked] #commands-open svg { width: 14px; height: 14px; }
   #top #palette-open {
     bottom: var(--dock-edge);
