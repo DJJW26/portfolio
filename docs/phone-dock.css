@@ -1,0 +1,61 @@
+/* Keep the hit boxes full height while shrinking the painted surfaces. */
+@media (max-width: 780px) {
+  #top {
+    --dock-edge: max(2px, env(safe-area-inset-bottom));
+    --picker-edge: max(4px, env(safe-area-inset-right));
+  }
+  html:has(#top .masthead:is([data-revealed], :not([data-home]))) {
+    scroll-padding-bottom: calc(52px + env(safe-area-inset-bottom));
+  }
+  #top .contact .contact-inner {
+    padding-bottom: calc(4rem + env(safe-area-inset-bottom));
+  }
+  #top [data-docked] .mast-inner {
+    bottom: var(--dock-edge);
+    left: max(8px, env(safe-area-inset-left));
+    right: calc(46px + var(--picker-edge));
+    min-height: 44px;
+    background: transparent;
+    border: 0;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    isolation: isolate;
+  }
+  #top [data-docked][data-down] .mast-inner:not(:hover,:focus-within) {
+    transform: none;
+  }
+  #top [data-docked] .mast-inner::before {
+    content: "";
+    position: absolute;
+    inset: 4px 0;
+    z-index: -1;
+    border-radius: 5px;
+    background: var(--frame);
+    background: color-mix(in srgb, var(--frame) 95%, transparent);
+    box-shadow: inset 0 0 0 1px var(--line);
+    pointer-events: none;
+  }
+  #top [data-docked] nav a { font-size: clamp(.7rem, 3.15vw, .8rem); }
+  #top [data-docked] nav i { bottom: 7px; height: 1px; }
+  #top [data-docked] .progress { bottom: 4px; inset-inline: 5px; }
+  #top [data-docked] #commands-open svg { width: 14px; height: 14px; }
+  #top #palette-open {
+    bottom: var(--dock-edge);
+    right: var(--picker-edge);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    isolation: isolate;
+  }
+  #top #palette-open::before {
+    content: "";
+    position: absolute;
+    inset: 4px;
+    z-index: -1;
+    background: #10131af5;
+    border: 1px solid #ffffff3b;
+    border-radius: 50%;
+  }
+  #top #palette-open span { width: 18px; height: 18px; }
+}
