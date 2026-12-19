@@ -1,4 +1,3 @@
-import { horizon as renderDisk } from './horizon'
 import {
   fieldLink,
   readField,
@@ -44,9 +43,6 @@ function motionOff() {
 }
 paused ||= motionOff()
 let accents: string[] = []
-let disk: HTMLCanvasElement | undefined
-let diskKey = ''
-let palette: number[][] = []
 let tool = 'pull'
 const pointers = new Map<number, Point>()
 let kind: Field['kind'] = ''
@@ -112,10 +108,6 @@ function colors() {
   const a = rgb('accent'),
     b = rgb('metal'),
     ink = rgb('ink')
-  palette = [a, b]
-  const key = [read('accent'), read('metal'), read('glow')].join(' ')
-  if (key !== diskKey) disk = undefined
-  diskKey = key
   accents = Array.from({ length: 32 }, (_, i) => {
     const t = (i % 16) / 15,
       shine = i > 15 ? 0.48 : 0
@@ -369,19 +361,12 @@ function draw(snap = false, dt = 1, ctx = live) {
   }
   ctx.globalCompositeOperation = 'source-over'
   ctx.globalAlpha = 1
+  // Mask the incoming trails at the same radius that captures particles.
+  ctx.fillStyle = '#000'
   for (const well of wells) {
-    const u = well.x * scale,
-      v = well.y * scale,
-      r = max(12, 0.042 * scale)
-    disk ??= renderDisk(palette[0], palette[1], glow)
-    ctx.save()
-    ctx.translate(u, v)
-    ctx.rotate(
-      -0.38 + 0.17 * sin(well.x * 5 + well.y * 3) + 0.035 * sin(time * 0.63),
-    )
-    const extent = r * 3.2
-    ctx.drawImage(disk, -extent, -extent, extent * 2, extent * 2)
-    ctx.restore()
+    ctx.beginPath()
+    ctx.arc(well.x * scale, well.y * scale, horizon * scale, 0, tau)
+    ctx.fill()
   }
   if (keyboard && !touches.length) touches.push(cursor)
   ctx.shadowBlur = 0
