@@ -14,9 +14,10 @@ layout(location=2) in float corner;
 layout(location=3) in vec4 prior;
 out vec4 flightState;
 uniform float kick, titleStrength;
+uniform vec3 transition;
 uniform float clock, phase, pixels, glow;
-uniform vec2 cursor, grab, pull;
-uniform float tear, blast, follow, margin;
+uniform vec2 cursor, grab, pull, center;
+uniform float tear, blast, margin;
 uniform vec3 accent, light;
 uniform float demo, finale, ripple;
 uniform vec4 letters, magnet, contact;
@@ -168,13 +169,16 @@ void main(){
   }
   // Keep the soft falloff on the undisturbed silhouette only.
   alpha*=1.-smoothstep(.57,.69,length(pos));
-  if(magnet.z>0. && blast<0. && tear==0.){
+  if(magnet.z>0.){
     vec2 reach=magnet.xy-pos;
     float force=magnet.z*(1.-smoothstep(.02,.38+.22*magnet.w,length(reach)));
     pos+=reach*force*(.31+.28*magnet.w);
     alpha*=1.+force*.64;
   }
+  vec2 rest=pos;
+  float opacity=alpha;
   if(nova){
+    if(prior.z>=0.) pos=mix(prior.xy,pos,smoothstep(0.,.52,blast));
     float collapse=smoothstep(.04*n,.51,blast);
     float reform=smoothstep(1.21+.36*n,2.45,blast);
     float spread=collapse*(1.-reform);
@@ -184,8 +188,9 @@ void main(){
     pos=rot(spread*(n-.5)*3.)*pos*(1.-.98*spread);
     pos+=radius*vec2(cos(angle),sin(angle));
     facet*=1.-.8*spread;
-    flightState=vec4(pos,spread,front);
-    if(pass==0) alpha*=1.-smoothstep(.32,.95,spread);
+    float loose=max(spread,prior.z*(1.-collapse));
+    flightState=vec4(pos,loose,front);
+    if(pass==0) alpha*=1.-smoothstep(.32,.95,loose);
     else {
       c=mix(c,vec3(1.),front*.86);
       alpha*=1.+front*2.+spread*.78;
@@ -231,27 +236,43 @@ void main(){
       c=mix(c,vec3(1.),front*.72);
       alpha*=1.+front*2.5+spread*.48;
     }
-  } else if(length(pull)>0. || tear>0.){
+  } else if(transition.x>0.){
+    // Hold the captured fragments in world space. Let them drift slightly
+    // while held, then ease back to the live, moving formation on release.
+    float loose=max(0.,prior.z)*transition.x;
+    float flash=prior.w*exp(-transition.y*13.);
+    if(prior.z>=0.){
+      float drift=loose*.09*sin(transition.y*(1.+k));
+      pos=mix(pos,rot(drift*(n-.5))*prior.xy,transition.x);
+    }
     // Near the grab the surface tracks the pointer. Distant strands resist,
     // stretch, then release in order, keeping the foreground bundle intact.
     float weight=exp(-3.8*length(pos-grab));
     float detach=smoothstep(.02+.47*n,.56+.44*n,tear);
     float elasticity=mix(.17+.96*weight, .97+.03*n,detach);
-    vec2 center=pull*follow;
     vec2 drag=pull*elasticity;
     vec2 debris=vec2(cos(71.*k+a),sin(71.*k+a))*(.09+.25*k);
-    pos+=drag-center+detach*(debris-.52*pos+grab*.76);
-    if(pass==0)alpha*=1.-smoothstep(0.,.22,detach);
-    else alpha*=1.+.66*weight*smoothstep(0.,.17,length(pull))+.22*detach;
+    pos+=drag+detach*(debris-.52*pos+grab*.76);
+    flightState=vec4(pos,max(loose,detach),flash);
+    if(pass==0)alpha*=(1.-smoothstep(0.,.22,detach))*(1.-smoothstep(0.,.17,loose));
+    else {
+      c=mix(c,vec3(1.),flash*.72);
+      alpha*=1.+.66*weight*smoothstep(0.,.17,length(pull))+.22*detach+loose*.48+flash*2.5;
+    }
+  }
+  if(transition.z<1.){
+    pos=mix(rest,pos,transition.z);
+    alpha=mix(opacity,alpha,transition.z);
   }
   if(letters.z>0. && titleStrength>0.){
-    vec2 uv=(pos+pull*follow-letters.xy)/letters.zw;
+    vec2 uv=(pos-letters.xy)/letters.zw;
     if(all(greaterThan(uv,vec2(0.))) && all(lessThan(uv,vec2(1.)))){
       vec3 mask=texture(titleMap,uv).rgb;
       pos+=(mask.rg-vec2(128./255.))*.068*titleStrength;
       alpha*=1.-.92*mask.b*titleStrength;
     }
   }
+  pos-=center;
   alpha*=1.-smoothstep(.64+margin,.708+margin,length(pos));
   if(finale>0.){
     if(pass==1){
@@ -350,7 +371,8 @@ export function mount(stage: HTMLElement) {
     blast: uniform('blast'),
     nova: uniform('nova'),
     kick: uniform('kick'),
-    follow: uniform('follow'),
+    transition: uniform('transition'),
+    center: uniform('center'),
     margin: uniform('margin'),
     clock: uniform('clock'),
     pass: uniform('pass'),
@@ -430,7 +452,7 @@ export function mount(stage: HTMLElement) {
   )
   let lit = -1
   const gesture = interactions()
-  // A repeat click snapshots the last rendered trajectory on the GPU.
+  // Interruptions snapshot the last rendered trajectory on the GPU.
   // One bank for threads and one for jittered points, shared by light and
   // crystal passes. Alternate two buffers even during an unlimited chain.
   const bank = count * 16
@@ -438,7 +460,7 @@ export function mount(stage: HTMLElement) {
   let saved: WebGLBuffer | undefined
   let lastFrom = 0,
     lastTo = 0,
-    drawnBurst = -1
+    drawnMotion = -1
   function prior(pass: number) {
     if (!saved) {
       gl.disableVertexAttribArray(3)
@@ -618,8 +640,8 @@ export function mount(stage: HTMLElement) {
       return
     }
     // Capture before updating any of the previous frame's uniforms.
-    if (drawnBurst >= 0 && gesture.burstId !== drawnBurst) {
-      saved = gesture.repeating ? snapshot() : undefined
+    if (drawnMotion >= 0 && gesture.motionId !== drawnMotion) {
+      saved = gesture.busy ? snapshot() : undefined
     }
     const moving = s !== lastScroll || gesture.busy
     lastScroll = s
@@ -689,6 +711,13 @@ export function mount(stage: HTMLElement) {
       Math.round(index + f),
       arc < 0.26 && fade < 0.25,
     )
+    // Fade manipulation into scroll choreography before the hit area closes.
+    const exit = clamp(Math.max(arc / 0.26, fade / 0.25))
+    const influence = 1 - exit * exit * (3 - 2 * exit)
+    const offsetX = hand.centerX * influence,
+      offsetY = hand.centerY * influence
+    const margin = hand.margin * influence
+    gl.uniform3f(u.transition, hand.carry, hand.held, influence)
     const pose = Math.round(index + f)
     const project = projects[pose - 1]
     const artName = project && arc < 0.26 ? imageNames[pose - 1] : 'none'
@@ -735,15 +764,15 @@ export function mount(stage: HTMLElement) {
     gl.uniform2f(u.grab, hand.grabX, hand.grabY)
     gl.uniform2f(u.pull, hand.dx, hand.dy)
     gl.uniform1f(u.tear, hand.tear)
-    drawnBurst = hand.blast < 0 ? -1 : gesture.burstId
-    if (drawnBurst < 0) saved = undefined
-    gl.uniform1f(u.kick, gesture.burstId % 1024)
+    drawnMotion = gesture.busy ? gesture.motionId : -1
+    if (drawnMotion < 0) saved = undefined
+    gl.uniform1f(u.kick, gesture.motionId % 1024)
     gl.uniform1f(u.blast, hand.blast)
     gl.uniform1i(u.nova, +hand.nova)
-    gl.uniform1f(u.follow, hand.follow)
-    gl.uniform1f(u.margin, hand.margin)
+    gl.uniform2f(u.center, offsetX, offsetY)
+    gl.uniform1f(u.margin, margin)
     const base = 1.42 * size
-    const side = base + 2 * hand.margin * size
+    const side = base + 2 * margin * size
     const near =
       fade > 0.1 &&
       address.matches(coarse.matches ? ':focus-within' : ':hover,:focus-within')
@@ -782,12 +811,12 @@ export function mount(stage: HTMLElement) {
     light.style.opacity = String(
       Math.min(1, glow * (0.37 + 0.55 * flare)) * (1 - fade * 0.65),
     )
-    light.style.transform = `translate3d(${x + hand.dx * hand.follow * size - 256}px,${y - hand.dy * hand.follow * size - 256}px,0) scale(${(size * (1.58 + 0.46 * flare)) / 512})`
+    light.style.transform = `translate3d(${x + offsetX * size - 256}px,${y - offsetY * size - 256}px,0) scale(${(size * (1.58 + 0.46 * flare)) / 512})`
     canvas.style.transform =
       'translate3d(' +
-      (x + hand.dx * hand.follow * size - side * 0.5) +
+      (x + offsetX * size - side * 0.5) +
       'px,' +
-      (y - hand.dy * hand.follow * size - side * 0.5) +
+      (y - offsetY * size - side * 0.5) +
       'px,0) scale(' +
       side / dim +
       ')'
@@ -830,8 +859,9 @@ export function mount(stage: HTMLElement) {
     // Skip fully dispersed threads instead of rasterizing transparent lines.
     if (
       fade < 0.32 &&
-      (hand.blast < 0.34 || hand.blast > (hand.nova ? 1.94 : 1.5)) &&
-      hand.tear < 0.85
+      (influence < 1 ||
+        ((hand.blast < 0.34 || hand.blast > (hand.nova ? 1.94 : 1.5)) &&
+          hand.tear < 0.85))
     ) {
       if (saved) prior(0)
       gl.uniform1i(u.pass, 0)

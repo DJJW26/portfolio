@@ -106,6 +106,47 @@ def exercise(browser, mobile):
         assert swipe['blast'] < 0 and swipe['dx'] == 0, swipe
         print('Touch tap, recovery and native swipe passed', flush=True)
     else:
+        # Interrupt flight at a fixed timestamp. Swapping gestures must
+        # preserve the world position of every cached grain and thread.
+        tap(x, y)
+        frame(510)
+        tap(x, y)
+        before = frame(0)
+        snapshot()
+        p.mouse.down()
+        p.mouse.move(x-14, y)
+        grabbed = frame(0)
+        spread, jump, error = snapshot()
+        assert spread > .8 and jump < .00001 and error == 0, (spread, jump, error)
+        assert abs(grabbed['width']-before['width']) < 1
+        p.mouse.move(x-size*.37, y)
+        assert frame(150)['dx'] < -.29
+        p.mouse.up()
+        coasting = frame(140)
+        p.mouse.move(x, y)
+        p.mouse.down()
+        p.mouse.move(x+20, y)
+        caught = frame(0)
+        assert abs(caught['x']-coasting['x']) < 1
+        assert abs(caught['width']-coasting['width']) < 1
+        spread, travel, error = snapshot()
+        assert spread > .45 and travel > .055 and not error, (spread, travel, error)
+        p.mouse.move(x+size*.19, y)
+        frame(90)
+        p.mouse.up()
+        coasting = frame(110)
+        tap(x, y)
+        interrupted = frame(0)
+        assert abs(interrupted['x']-coasting['x']) < 1
+        assert abs(interrupted['width']-coasting['width']) < 1
+        spread, travel, error = snapshot()
+        assert spread > .25 and travel > .01 and not error, (spread, travel, error)
+        tap(x, y)
+        frame(0)
+        _, jump, error = snapshot()
+        assert jump < .00001 and not error, (jump, error)
+        reset(frame(2600))
+        print('Burst, grab, release, re-grab and interrupted return passed', flush=True)
         p.mouse.move(x, y)
         p.mouse.down()
         p.mouse.move(x-size*.23, y)

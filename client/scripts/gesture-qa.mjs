@@ -103,3 +103,29 @@ assert(update().blast === 0 && !update().nova)
 console.log(
   'Passed 6 holds, release, repeat hits, drag, swipe, cancel, blur, visibility, disable and keyboard',
 )
+
+// A drag can interrupt the full-screen burst without inheriting nova mode.
+update()
+now += 2500
+update()
+send('pointerdown')
+now += 3000
+callback()
+now += 850
+const full = update()
+assert(full.nova)
+send('pointerdown')
+send('pointermove', 945)
+const grabbed = update()
+assert(!grabbed.nova && grabbed.blast < 0 && grabbed.carry === 1)
+assert.equal(grabbed.margin, full.margin)
+send('pointerup', 945)
+now += 310
+const easing = update()
+assert(easing.carry < 1 && easing.carry > 0)
+now += 1300
+const idle = update()
+assert.equal(idle.carry, 0)
+assert.equal(idle.margin, 0)
+assert(!hand.busy)
+console.log('Passed nova interruption and gradual recovery')

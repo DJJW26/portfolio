@@ -49,10 +49,15 @@ export function interactions() {
     vy = 0,
     sampled = 0
   const duration = 2.45
-  let burstId = 0,
+  let motionId = 0,
     repeating = false,
     lastMargin = 0,
-    launchMargin = 0
+    launchMargin = 0,
+    centerX = 0,
+    centerY = 0,
+    originX = 0,
+    originY = 0,
+    flick = false
   let impact = -Infinity,
     released = -Infinity
   let hold = 0,
@@ -60,7 +65,10 @@ export function interactions() {
     lastExtra = 0
   let releaseX = 0,
     releaseY = 0,
-    releaseTear = 0
+    releaseTear = 0,
+    releaseVX = 0,
+    releaseVY = 0,
+    grabbedAt = 0
 
   function clear() {
     clearTimeout(hold)
@@ -82,14 +90,22 @@ export function interactions() {
     }
   }
 
+  // Carry both the GPU positions and the canvas framing across gestures.
+  function begin(continuing: boolean) {
+    repeating = continuing
+    originX = continuing ? centerX : 0
+    originY = continuing ? centerY : 0
+    launchMargin = continuing ? lastMargin : 0
+    motionId++
+  }
+
   function burst(x: number, y: number, full = false) {
     const now = performance.now()
-    const continuing = now - impact < duration * 1000
+    const continuing =
+      pulling || released !== -Infinity || now - impact < duration * 1000
     clear()
     nova = full
-    repeating = continuing
-    launchMargin = continuing ? lastMargin : 0
-    burstId++
+    begin(continuing)
     grabX = x
     grabY = y
     impact = now
@@ -119,6 +135,12 @@ export function interactions() {
     }
     if (!crossed || e.pointerType === 'touch') return
     if (!pulling) {
+      // Start a new local displacement, keeping the previous deformation
+      // in the GPU snapshot instead of applying it a second time.
+      begin(impact !== -Infinity || released !== -Infinity)
+      grabbedAt = performance.now()
+      nova = false
+      dx = dy = tear = 0
       pulling = true
       hit.dataset.pulling = ''
       targetX = targetY = 0
@@ -153,11 +175,12 @@ export function interactions() {
     pulling = false
     hit.removeAttribute('data-pulling')
     // A quick flick may begin and end between two frames.
-    if (!dx && !dy && !tear) advancePull(24)
+    flick = !dx && !dy && !tear
+    if (flick) advancePull(24)
     released = performance.now()
     const limit = Math.min(1, 0.005 / Math.max(0.00001, Math.hypot(vx, vy)))
-    vx *= limit
-    vy *= limit
+    releaseVX = vx * limit
+    releaseVY = vy * limit
     releaseX = dx
     releaseY = dy
     releaseTear = tear
@@ -196,6 +219,40 @@ export function interactions() {
       nova = false
     }
     const blast = impact === -Infinity ? -1 : Math.max(0, age)
+    let carry = 0
+    if (pulling) {
+      carry = 1
+      advancePull(dt)
+    } else if (released !== -Infinity) {
+      const t = Math.min(
+        1,
+        Math.max(
+          0,
+          (now - released) /
+            (570 + Math.max(repeating ? 0.8 : 0, releaseTear) * 620),
+        ),
+      )
+      const remaining = 1 - t * t * t * (10 - 15 * t + 6 * t * t)
+      carry = remaining
+      const coast = 1180 * t * (1 - t) ** 6
+      const rise = flick ? 1 - Math.exp(-t * 26) : 1
+      dx = rise * remaining * releaseX + coast * releaseVX
+      dy = rise * remaining * releaseY + coast * releaseVY
+      tear = rise * releaseTear * (1 - t * t * t)
+      if (t === 1) released = -Infinity
+    }
+    const travel = Math.hypot(dx, dy)
+    const follow = 0.57 + 0.43 * Math.min(1, travel / 0.65)
+    const previousX = centerX,
+      previousY = centerY
+    const recenter = Math.min(1, Math.max(0, blast / 0.64))
+    const anchor =
+      blast < 0
+        ? carry * (1 - 0.52 * tear)
+        : 1 - recenter * recenter * (3 - 2 * recenter)
+    centerX = originX * anchor + dx * follow
+    centerY = originY * anchor + dy * follow
+    const frameMoved = previousX !== centerX || previousY !== centerY
     // Keep loose particles clickable beyond the original silhouette.
     const spread =
       blast < 0
@@ -204,14 +261,22 @@ export function interactions() {
           Math.min(1, (duration - blast) * 1.45)
     // Expand the canvas to the farthest corner without covering the page
     // with an equally large hit target, even on a repeat hit.
-    const extra = nova ? 0 : Math.min(0.47, spread)
+    const extra = nova
+      ? 0
+      : Math.min(
+          0.47,
+          blast < 0
+            ? Math.max(launchMargin * carry, tear * 0.47, travel * 0.3)
+            : spread,
+        )
     if (
       enabled &&
       (cx !== x ||
         cy !== y ||
         unit !== size ||
         hit.hidden ||
-        extra !== lastExtra)
+        extra !== lastExtra ||
+        frameMoved)
     ) {
       cx = x
       cy = y
@@ -227,25 +292,13 @@ export function interactions() {
       hit.style.width = width + 'px'
       hit.style.height = height + 'px'
       hit.style.transform =
-        'translate3d(' + (x - width / 2) + 'px,' + (y - height / 2) + 'px,0)'
+        'translate3d(' +
+        (x + centerX * size - width / 2) +
+        'px,' +
+        (y - centerY * size - height / 2) +
+        'px,0)'
       hit.hidden = false
     }
-    if (pulling) {
-      advancePull(dt)
-    } else if (released !== -Infinity) {
-      const t = Math.min(
-        1,
-        Math.max(0, (now - released) / (570 + releaseTear * 620)),
-      )
-      const remaining = 1 - t * t * t * (10 - 15 * t + 6 * t * t)
-      const coast = 1180 * t * (1 - t) ** 6
-      dx = remaining * releaseX + coast * vx
-      dy = remaining * releaseY + coast * vy
-      tear = releaseTear * (1 - t * t * t)
-      if (t === 1) released = -Infinity
-    }
-    const travel = Math.hypot(dx, dy)
-    const follow = 0.57 + 0.43 * Math.min(1, travel / 0.65)
     lastExtra = extra
     // Reframe without resizing the drawing buffer as debris expands.
     let margin = blast < 0 ? 0.34 * tear + 0.3 * Math.min(0.65, travel) : spread
@@ -256,16 +309,34 @@ export function interactions() {
       )
       const launch = 1 - Math.exp(-6 * Math.max(0, blast - 0.52))
       const t = Math.min(1, (duration - blast) / 1.18)
-      margin = (reach / size) * launch * t * t * (3 - 2 * t)
+      margin = Math.max(
+        launchMargin * (1 - launch),
+        (reach / size) * launch * t * t * (3 - 2 * t),
+      )
     }
+    if (blast < 0) margin = Math.max(margin, launchMargin * carry)
     lastMargin = margin
-    return { grabX, grabY, dx, dy, tear, blast, follow, margin, nova }
+    const held = Math.max(0, (now - grabbedAt) / 1000)
+    return {
+      grabX,
+      grabY,
+      dx,
+      dy,
+      tear,
+      blast,
+      centerX,
+      centerY,
+      margin,
+      nova,
+      carry,
+      held,
+    }
   }
   return {
     update,
     disable,
-    get burstId() {
-      return burstId
+    get motionId() {
+      return motionId
     },
     get repeating() {
       return repeating

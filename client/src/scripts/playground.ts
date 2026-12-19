@@ -185,6 +185,11 @@ function form() {
 }
 
 const creator = document.querySelector<HTMLDialogElement>('#print')!
+// Ease forces and connecting strands independently of the live particle
+// buffers. A gesture during a rebuild starts at the current positions.
+let settle = 1,
+  swirl = 0,
+  grip = 0
 function draw(snap = false, dt = 1, ctx = live) {
   const exporting = ctx !== live
   const touches = [...pointers.values()]
@@ -197,8 +202,21 @@ function draw(snap = false, dt = 1, ctx = live) {
     s = sin(angle)
   const radius = min(1.3, max(0.78, scale / 620))
   const orbit = wells.length > 0
+  const pulling = tool === 'pull' && touches.length > 0
+  if (snap) {
+    settle = 1
+    swirl = Number(orbit)
+    grip = 0
+  } else if (!paused && !exporting) {
+    settle = min(1, settle + dt / 24)
+    swirl += (Number(orbit) - swirl) * (1 - 0.76 ** dt)
+    grip += (Number(pulling) - grip) * (1 - 0.74 ** dt)
+  }
+  const tension = settle * settle * (3 - 2 * settle)
+  const spring = 0.032 * tension
   const horizon = max(12 / scale, 0.042)
-  const damping = 0.81 ** dt
+  const damping = (exploded ? 0.975 - 0.165 * grip : 0.81) ** dt
+  const steering = 1 - 0.56 ** dt
   if (!exporting) ctx.clearRect(0, 0, width, height)
   ctx.save()
   ctx.translate(width / 2, cy)
@@ -255,8 +273,8 @@ function draw(snap = false, dt = 1, ctx = live) {
         } else if (paused) {
           if (!exploded) y[i] += (g - lastGravity) * (0.5 + k * 0.7 + z)
         } else {
-          let ax = (tx - x[i]) * 0.032,
-            ay = (ty - y[i]) * 0.032
+          let ax = (tx - x[i]) * spring,
+            ay = (ty - y[i]) * spring
           if (exploded) {
             // A soft boundary and a little tangential force keep fragments in view.
             ax = -x[i] * 0.00032 - y[i] * direction * 0.00042
@@ -289,21 +307,24 @@ function draw(snap = false, dt = 1, ctx = live) {
             ax = (a * dx + b * dy) / dt
             ay = (a * dy - b * dx) / dt
           }
-          if (tool === 'pull')
+          if (pulling)
             for (const cursor of touches) {
               const dx = cursor.x - x[i],
                 dy = cursor.y - y[i]
               const force =
-                0.14 /
+                (0.14 * grip) /
                 (1 + (touches.length > 1 ? 65 : 14) * (dx * dx + dy * dy)) /
                 Math.sqrt(touches.length)
               ax += dx * force
               ay += dy * force
             }
-          const drag =
-            exploded && !wells.length && !touches.length ? 0.975 ** dt : damping
-          vx[i] = orbit ? ax : (vx[i] + ax * dt) * drag
-          vy[i] = orbit ? ay : (vy[i] + ay * dt) * drag
+          // Turn toward the well instead of replacing the velocity on contact.
+          vx[i] = orbit
+            ? vx[i] + (ax - vx[i]) * steering
+            : (vx[i] + ax * dt) * damping
+          vy[i] = orbit
+            ? vy[i] + (ay - vy[i]) * steering
+            : (vy[i] + ay * dt) * damping
           x[i] += vx[i] * dt
           y[i] += vy[i] * dt
           if (exploded && !orbit) {
@@ -336,16 +357,16 @@ function draw(snap = false, dt = 1, ctx = live) {
       const pulse = (0.5 + 0.5 * cos(6.28 * t + phase)) ** 8
       const alpha =
         visibility[i] *
-        (orbit ? 0.76 : 1) *
+        (1 - 0.24 * swirl) *
         (0.57 + z * 1.1 + 0.4 * pulse) *
         base[4 * i + 3]
-      const dust = !orbit && k > 0.92
+      const dust = k > 0.92
       const size = radius * (1.14 + k * k + 1.05 * pulse)
-      const spread = dust ? (k - 0.92) * scale * 2 : 0
+      const spread = dust ? (k - 0.92) * scale * 2 * (1 - swirl) : 0
       const dx = u + spread * cos(i + angle),
         dy = v + spread * sin(i + angle)
       ctx.fillStyle = accents[shade + (k > 0.88 ? 16 : 0)]
-      ctx.globalAlpha = min(0.98, alpha * (dust ? 0.6 : 0.96))
+      ctx.globalAlpha = min(0.98, alpha * (dust ? 0.6 + 0.36 * swirl : 0.96))
       ctx.fillRect(dx - size / 2, dy - size / 2, size, size)
       if (k > 0.83 && glow) {
         ctx.globalAlpha = alpha * 0.082 * glow
@@ -355,7 +376,9 @@ function draw(snap = false, dt = 1, ctx = live) {
     if (thread || orbit) {
       ctx.lineWidth = 0.84 * radius
       ctx.strokeStyle = accents[Math.floor(seed[start] * 16)]
-      ctx.globalAlpha = orbit ? 0.18 + 0.12 * glow : 0.085 + 0.16 * glow
+      ctx.globalAlpha = orbit
+        ? swirl * (0.18 + 0.12 * glow)
+        : tension * (0.085 + 0.16 * glow)
       ctx.stroke()
     }
   }
@@ -462,6 +485,7 @@ function select(id: string) {
 }
 for (const id in tips) button(id).onclick = () => select(id)
 function rebuild(step: number, keep = false) {
+  settle = 0
   wells.length = 0
   if (!keep) {
     sketch.length = 0
@@ -483,8 +507,8 @@ button('explode').onclick = () => {
   for (let i = 0; i < count; i++) {
     const a = Math.atan2(y[i], x[i]) + (seed[i] - 0.5) * 2
     const speed = 0.018 + 0.051 * seed[(i + 21) % count]
-    vx[i] = cos(a) * speed
-    vy[i] = sin(a) * speed
+    vx[i] = 0.24 * vx[i] + cos(a) * speed
+    vy[i] = 0.24 * vy[i] + sin(a) * speed
   }
   select('pull')
   hint.textContent = 'Pull the fragments together or press Rebuild.'
@@ -506,6 +530,7 @@ function placeHole(id: number, first: boolean) {
     if (!hit) {
       if (wells.length === 3) wells.shift()
       wells.push(well)
+      settle = 0
     }
     grabs.set(id, { well, start: { ...cursor }, remove: !!hit })
   }
@@ -526,6 +551,7 @@ function releaseHole(id: number, tap: boolean) {
   if (tap && grab?.remove) {
     const i = wells.indexOf(grab.well)
     if (i >= 0) wells.splice(i, 1)
+    if (!wells.length) settle = 0
   }
   if (paused && grab) draw()
 }
@@ -534,6 +560,7 @@ function apply(first: boolean, previous?: Point, id = -2) {
   if (paused) return
   if (tool === 'draw') {
     if (first && pointers.size === 1) {
+      settle = 0
       kind = 'Sketch'
       sketch.length = wells.length = 0
       exploded = false
@@ -762,7 +789,8 @@ window.addEventListener('hashchange', () => {
   restore()
   updateOutputs()
   form()
-  draw(true)
+  settle = 0
+  draw(paused)
   pause(paused)
 })
 
