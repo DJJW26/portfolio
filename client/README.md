@@ -1,4 +1,6 @@
-# Continuum · Divij Jhunjhunwala
+# Organic Portfolio · Divij Jhunjhunwala
+
+[Features, shortcuts and Easter eggs](../README.md)
 
 The Astro build generates the public site for GitHub Pages at `/portfolio/`. Use Node 24 and run these commands from this directory:
 
@@ -11,7 +13,7 @@ node scripts/check-dist.mjs
 npm run preview
 ```
 
-Open the URL printed by Astro, including the `/portfolio/` path. The production build is in `dist/`. GitHub Actions checks pull requests and deploys production from `main`.
+Open the URL printed by Astro, including the `/portfolio/` path. The production build is in `dist/`. GitHub Pages serves `docs/` on `organic-v8`. Keep the verified output and source together, including `docs/.nojekyll`.
 
 ## Add a project
 
@@ -34,7 +36,7 @@ Click or tap a settled form to scatter it from the point of impact. Hit the airb
 
 ## Navigation and demos
 
-Press Ctrl+K or Command+K for page search and quick actions. The navigation dock moves to the bottom on phones. The phone hero includes a direct Playground link alongside the role label.
+Press Ctrl+K or Command+K for page search and quick actions. The navigation dock moves to the bottom on phones. The phone hero includes a direct Playground link.
 
 Case studies include interactive examples in `src/components/CaseDemo.astro`. These run locally, including the simulated webhook receiver. The separate `/portfolio/playground/` page loads its own particle controls and drawing surface. The main portfolio never needs to load the Playground renderer.
 
