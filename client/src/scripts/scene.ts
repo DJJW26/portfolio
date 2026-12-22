@@ -525,6 +525,8 @@ export function mount(stage: HTMLElement) {
   let finish = footer.offsetTop + footer.offsetHeight * 0.5
   const email = footer.querySelector<HTMLElement>('.contact-email')!
   const address = footer.querySelector<HTMLElement>('.address')!
+  const aboutText = document.querySelector<HTMLElement>('.about-detail')!
+  let textBox = { left: 0, right: 0, top: 0, bottom: 0 }
   const roles = Array.from(
     document.querySelectorAll<HTMLElement>('.experience .role'),
   )
@@ -661,6 +663,8 @@ export function mount(stage: HTMLElement) {
     if (dirty) {
       poses = plot()
       bounds = mapLetters()
+      const about = aboutText.getBoundingClientRect()
+      textBox = { left: about.left, right: about.right, top: about.top + s, bottom: about.bottom + s }
       finish =
         footer.getBoundingClientRect().top + s + footer.offsetHeight * 0.5
       const rect = email.getBoundingClientRect()
@@ -757,12 +761,20 @@ export function mount(stage: HTMLElement) {
     gl.uniform2f(u.roles, focus, track)
     demo = mix(demo, animate ? 1 : 0, response)
     hover = mix(hover, hovering && arc < 0.3 && !gesture.busy ? 1 : 0, response)
+    // Ease out both pointer effects around the About paragraph. Use the
+    // smoothed pointer, so crossing a link or a line break never snaps the wave.
+    const mouseX = (gx + 0.5) * innerWidth
+    const mouseY = (gy + 0.5) * innerHeight + s
+    const distance = Math.max(textBox.left - mouseX, mouseX - textBox.right,
+      textBox.top - mouseY, mouseY - textBox.bottom)
+    const t = clamp((distance - 24) / 100)
+    const responseWeight = t * t * (3 - 2 * t)
     gl.uniform1f(u.demo, demo < 0.001 ? 0 : demo)
     gl.uniform4f(
       u.magnet,
       ((gx + 0.5) * innerWidth - x) / size,
       (y - (gy + 0.5) * innerHeight) / size,
-      hover < 0.001 ? 0 : hover,
+      hover < 0.001 ? 0 : hover * responseWeight,
       button ? 1 : 0,
     )
     const title = titleMotion(s)
@@ -846,7 +858,7 @@ export function mount(stage: HTMLElement) {
     prior(1)
     gl.uniform1f(u.phase, phase)
     gl.uniform1f(u.clock, clock)
-    gl.uniform2f(u.cursor, gx, gy)
+    gl.uniform2f(u.cursor, gx * responseWeight, gy * responseWeight)
     gl.clear(gl.COLOR_BUFFER_BIT)
     gl.disableVertexAttribArray(2)
     const fraction = Math.max(0.26, density * quality)
@@ -963,16 +975,10 @@ export function mount(stage: HTMLElement) {
   window.addEventListener(
     'pointermove',
     (event) => {
-      // The inline navigation link must not pull the field or rotate it.
-      if (event.target instanceof Element && event.target.closest('.genesis-link')) {
-        hovering = button = false
-        hover = 0
-        return
-      }
       hovering = event.pointerType !== 'touch'
       button =
         event.target instanceof Element &&
-        !!event.target.closest('button:not([data-scatter]), a')
+        !!event.target.closest('button:not([data-scatter]), a:not(.about-detail a)')
       px = event.clientX / innerWidth - 0.5
       py = event.clientY / innerHeight - 0.5
     },
