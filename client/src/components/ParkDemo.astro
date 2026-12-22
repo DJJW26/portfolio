@@ -1,0 +1,105 @@
+<div id="park-smart">
+  <div class="params">
+    <label>Start · UTC
+      <select id="start-hour">{Array.from({length:17},(_,i)=><option value={8+i/2} selected={i===4}>{String(8+Math.floor(i/2)).padStart(2,'0')}:{i%2?'30':'00'}</option>)}</select>
+    </label>
+    <label>Duration
+      <select id="hours">{Array.from({length:8},(_,i)=><option value={i+1} selected={i===1}>{i+1} hr</option>)}</select>
+    </label>
+    <strong>$1 / hr</strong>
+  </div>
+  <div class="bays" role="group" aria-label="Choose an available space">
+    {Array.from({length:20},(_,i)=><button type="button" data-bay={i+1}>
+      <span>{String(i+1).padStart(2,'0')}</span>
+      <svg width="17" height="28" viewBox="0 0 30 52" aria-hidden="true">
+        <rect x="2" y="1" width="26" height="50" rx="7" fill="currentColor"/>
+        <path d="M5 11Q15 6 25 11L22 19H8ZM5 42Q15 45 25 42L22 36H8ZM5 15L7 20V35L5 39ZM25 15L23 20V35L25 39Z" fill="var(--frame)"/>
+      </svg>
+    </button>)}
+  </div>
+  <div class="legend"><span id="free"></span><span>Car = booked</span><span>× Closed</span></div>
+  <div class="ticket" role="status" aria-atomic="true"><strong id="window"></strong><p id="receipt"></p></div>
+  <div class="controls">
+    <button type="button" id="advance">Confirm</button>
+    <button type="button" id="interrupt">Simulate lost reply</button>
+    <button type="button" id="restart" hidden>Start over</button>
+  </div>
+  <noscript>Enable JavaScript to try the sample booking.</noscript>
+</div>
+<script>
+  const lot=document.querySelector<HTMLElement>('#park-smart')
+  if(lot){
+    const start=lot.querySelector<HTMLSelectElement>('#start-hour')!
+    const hours=lot.querySelector<HTMLSelectElement>('#hours')!
+    const bays=[...lot.querySelectorAll<HTMLButtonElement>('[data-bay]')]
+    const next=lot.querySelector<HTMLButtonElement>('#advance')!
+    const interrupt=lot.querySelector<HTMLButtonElement>('#interrupt')!
+    const restart=lot.querySelector<HTMLButtonElement>('#restart')!
+    // Half-open sample intervals, just like the real reservation calendar.
+    const slots=[[1,8,12],[3,10,13],[4,9,10],[5,11,16],[7,8,10],[8,9,15],[9,13,18],[11,10,12],[12,14,18],[14,11,14],[16,10,10.5],[18,9,12],[20,16,20]]
+    const time=(n:number)=>String(Math.floor(n)).padStart(2,'0')+(n%1?':30':':00')
+    let selected=7
+    let phase=0
+    const actions=['Confirm','Check and retry','Check in','Check out','New booking']
+    function render(){
+      const from=Number(start.value),to=from+Number(hours.value)
+      const busy=new Set(slots.filter(([,a,b])=>a<to && b>from).map(([n])=>n))
+      if(busy.has(selected))selected=0
+      const locked=phase!==0
+      start.disabled=hours.disabled=locked
+      bays.forEach((btn,i)=>{
+        const n=i+1, own=selected===n
+        const state=n===13?'closed':busy.has(n)?'booked':own?['selected','pending','reserved','parked','departed'][phase]:'free'
+        btn.disabled=locked||busy.has(n)||n===13
+        btn.dataset.state=state
+        btn.setAttribute('aria-label','Space '+n+', '+state)
+        btn.setAttribute('aria-pressed',String(own))
+      })
+      lot!.querySelector('#free')!.textContent=(19-busy.size-Number(locked))+' free'
+      lot!.querySelector('#window')!.textContent=(selected?'Space '+selected:'Select a space')+' · '+time(from)+'–'+time(to)+' · $'+hours.value+'.00'
+      const ref='PS-DEMO-'+String(selected).padStart(2,'0')
+      lot!.querySelector('#receipt')!.textContent=[
+        selected?'Pay the attendant on arrival.':'Choose an open space for this time.',
+        'Reply lost. Retry the same request to recover the booking.',
+        ref+' confirmed. Show this reference at the gate.',
+        ref+' checked in. The vehicle is now in the lot.',
+        ref+' checked out early. The space stays reserved until '+time(to)+' UTC.'
+      ][phase]
+      next.textContent=actions[phase]
+      next.disabled=interrupt.disabled=!selected
+      interrupt.hidden=locked
+      restart.hidden=!locked||phase===4
+    }
+    function reset(){phase=0;selected=7;start.value='10';hours.value='2';render()}
+    bays.forEach((b,i)=>b.onclick=()=>{selected=i+1;render()})
+    start.onchange=hours.onchange=render
+    next.onclick=()=>{if(phase===4)return reset();phase=phase===0?2:phase+1;render()}
+    interrupt.onclick=()=>{phase=1;render();next.focus()}
+    restart.onclick=()=>{reset();next.focus()}
+    render()
+  }
+</script>
+<style>
+  .params,.controls,.legend {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.45rem}
+  label {flex:1;min-width:5.4rem;color:var(--muted)}
+  select {display:block;width:100%;font:inherit;color:var(--ink);background:var(--frame);border:1px solid var(--line);border-radius:.4rem;padding:.4rem;min-height:44px;margin-top:.3rem}
+  strong {color:var(--accent);font-weight:500}
+  button {border:0;min-height:44px;background:none;color:var(--ink);cursor:pointer;font:inherit;padding:0}
+  button:disabled {cursor:default}
+  .bays {display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:1rem 0 .7rem}
+  .bays button {height:50px;display:grid;place-items:center;border:1px solid var(--line);border-radius:.4rem;background:var(--frame)}
+  .bays button:not(:disabled):hover {border-color:var(--accent)}
+  .bays button[aria-pressed=true] {background:var(--accent);color:var(--on-accent)}
+  .bays [data-state=closed] {background:repeating-linear-gradient(-45deg,transparent 0 4px,var(--line) 4px 6px)}
+  [data-state=closed]::before {content:'×';font-size:1.5rem}
+  .bays [data-state=booked] {color:var(--muted)}
+  .bays [data-state=booked] span,.bays [data-state=closed] span,.bays [data-state=parked] span,.bays button:not([data-state=booked],[data-state=parked]) svg {display:none}
+  .legend {color:var(--muted);font-size:clamp(.65rem,2.7vw,.8rem)}
+  #free {color:var(--metal)}
+  .ticket {border-top:1px dashed var(--line);padding-top:1rem;margin-top:1rem}
+  #receipt {font:1rem/1.45 var(--display);margin:.45rem 0 1rem;min-height:2.9em}
+  .controls {justify-content:start;gap:.75rem}
+  #advance {background:var(--accent);color:var(--on-accent);padding:.5rem 1rem;border-radius:2rem}
+  .controls button:not(:disabled):hover {text-decoration:underline}
+  .controls button:disabled {opacity:.5}
+</style>

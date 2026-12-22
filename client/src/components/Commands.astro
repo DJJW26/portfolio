@@ -20,7 +20,7 @@ const commands = [
   ['Send email', 'Mail', 'mailto:' + email, email],
   ['GitHub', 'Profile', github, 'source'],
   ['LinkedIn', 'Profile', linkedin, 'social'],
-  ...(await publishedProjects()).map(({ id, data }) => [data.title, 'Project', local('work/' + id + '/'), data.stack.join(' ')]),
+  ...(await publishedProjects()).map(({ id, data }) => [data.title, 'Project', local('work/' + id + '/'), data.stack.join(' ') + (id === 'parking-lot' ? ' parking lot reservations traffic_park Android' : '')]),
 ]
 ---
 

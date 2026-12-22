@@ -1,0 +1,199 @@
+%-------------------------
+% Resume in Latex
+% Author : Jake Gutierrez
+% Based off of: https://github.com/sb2nov/resume
+% License : MIT
+%------------------------
+
+\documentclass[letterpaper,11pt]{article}
+
+\usepackage{latexsym}
+\usepackage[empty]{fullpage}
+\usepackage{titlesec}
+\usepackage{marvosym}
+\usepackage[usenames,dvipsnames]{color}
+\usepackage{verbatim}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\usepackage[english]{babel}
+\usepackage{tabularx}
+\input{glyphtounicode}
+
+
+%----------FONT OPTIONS----------
+% sans-serif
+% \usepackage[sfdefault]{FiraSans}
+% \usepackage[sfdefault]{roboto}
+% \usepackage[sfdefault]{noto-sans}
+% \usepackage[default]{sourcesanspro}
+
+% serif
+% \usepackage{CormorantGaramond}
+% \usepackage{charter}
+
+
+\pagestyle{fancy}
+\fancyhf{} % clear all header and footer fields
+\fancyfoot{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% Adjust margins
+\addtolength{\oddsidemargin}{-0.5in}
+\addtolength{\evensidemargin}{-0.5in}
+\addtolength{\textwidth}{1in}
+\addtolength{\topmargin}{-.5in}
+\addtolength{\textheight}{1.0in}
+
+\urlstyle{same}
+
+\raggedbottom
+\raggedright
+\setlength{\tabcolsep}{0in}
+
+% Sections formatting
+\titleformat{\section}{
+  \vspace{-4pt}\scshape\raggedright\large
+}{}{0em}{}[\color{black}\titlerule \vspace{-5pt}]
+
+% Ensure that generate pdf is machine readable/ATS parsable
+\pdfgentounicode=1
+
+%-------------------------
+% Custom commands
+\newcommand{\resumeItem}[1]{
+  \item\small{
+    {#1 \vspace{-2pt}}
+  }
+}
+
+\newcommand{\resumeSubheading}[4]{
+  \vspace{-2pt}\item
+    \begin{tabular*}{0.97\textwidth}[t]{l@{\extracolsep{\fill}}r}
+      \textbf{#1} & #2 \\
+      \textit{\small#3} & \textit{\small #4} \\
+    \end{tabular*}\vspace{-7pt}
+}
+
+\newcommand{\resumeSubSubheading}[2]{
+    \item
+    \begin{tabular*}{0.97\textwidth}{l@{\extracolsep{\fill}}r}
+      \textit{\small#1} & \textit{\small #2} \\
+    \end{tabular*}\vspace{-7pt}
+}
+
+\newcommand{\resumeProjectHeading}[2]{
+    \item
+    \begin{tabular*}{0.97\textwidth}{l@{\extracolsep{\fill}}r}
+      \small#1 & #2 \\
+    \end{tabular*}\vspace{-7pt}
+}
+
+\newcommand{\resumeSubItem}[1]{\resumeItem{#1}\vspace{-4pt}}
+
+\renewcommand\labelitemii{$\vcenter{\hbox{\tiny$\bullet$}}$}
+
+\newcommand{\resumeSubHeadingListStart}{\begin{itemize}[leftmargin=0.15in, label={}]}
+\newcommand{\resumeSubHeadingListEnd}{\end{itemize}}
+\newcommand{\resumeItemListStart}{\begin{itemize}}
+\newcommand{\resumeItemListEnd}{\end{itemize}\vspace{-5pt}}
+
+%-------------------------------------------
+%%%%%%  RESUME STARTS HERE  %%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+% MIT License
+%
+% Copyright (c) 2020 Jake Gutierrez
+%
+% Permission is hereby granted, free of charge, to any person obtaining a copy
+% of this software and associated documentation files (the "Software"), to deal
+% in the Software without restriction, including without limitation the rights
+% to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+% copies of the Software, and to permit persons to whom the Software is
+% furnished to do so, subject to the following conditions:
+%
+% The above copyright notice and this permission notice shall be included in all
+% copies or substantial portions of the Software.
+%
+% THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+% IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+% FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+% AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+% LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+% OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+% SOFTWARE.
+% Adapted from https://www.overleaf.com/latex/templates/jakes-resume/syzfjbzwjncs
+\hypersetup{pdftitle={Divij Jhunjhunwala},pdfauthor={Divij Jhunjhunwala}}
+\begin{document}
+\begin{center}
+  \textbf{\Huge \scshape Divij Jhunjhunwala} \\ \vspace{1pt}
+  \small \href{tel:+918337066421}{+91 83370 66421} $|$
+  \href{mailto:divijjjw@gmail.com}{\underline{divijjjw@gmail.com}} $|$
+  \href{https://www.linkedin.com/in/divij-jhunjhunwala-418b3027a/}{\underline{LinkedIn}} $|$
+  \href{https://github.com/DJJW26}{\underline{github.com/DJJW26}} $|$
+  \href{https://djjw26.github.io/portfolio/}{\underline{Portfolio}}
+\end{center}
+\section{Education}
+\resumeSubHeadingListStart
+  \resumeSubheading{Vellore Institute of Technology}{Chennai, India}
+  {B.Tech. in Computer Science and Engineering}{Expected 2029}
+\resumeSubHeadingListEnd
+\section{Experience}
+\resumeSubHeadingListStart
+  \resumeSubheading{Software Intern}{Oct 2026 -- Present}
+    {\href{https://djjw26.github.io/portfolio/work/mirai/}{Mirai Innovations}}{}
+  \resumeItemListStart
+    \resumeItem{Built person and body part detection for LAYER, a virtual try-on kiosk, and developed the LAYER Expert System to recommend clothing using machine learning.}
+    \resumeItem{Worked on garment alignment and orientation, contributed to system design and cloud integration, and helped reduce latency.}
+  \resumeItemListEnd
+  \resumeSubheading{Software \& AI Member}{Jul 2026 -- Present}
+    {\href{https://djjw26.github.io/portfolio/work/robotics/}{Team Genesis, VIT Chennai}}{Chennai, India}
+  \resumeItemListStart
+    \resumeItem{Helped RKP, a wheeled humanoid for RoboCup@Home, recognise people and use distance, gaze and speech cues to tell when someone was addressing it.}
+    \resumeItem{Worked on wheel drivers, LiDAR navigation, coordinated speech and motion, and the vision-language-action pipeline.}
+    \resumeItem{Programmed walking movements for KP-17, a miniature humanoid, and contributed to its mechanical design.}
+    \resumeItem{Lead software development as project manager for the Genesis line follower. Helped with electronics and participated in Meshmerize at IIT Bombay's Techfest 2026.}
+  \resumeItemListEnd
+  \resumeSubheading{Vice-President, Computer Club}{}{St. Xavier's Collegiate School}{}
+  \resumeItemListStart
+    \resumeItem{Led 20+ developers at school events and helped build and deploy X-UBERANCE with a NoSQL backend.}
+    \resumeItem{Represented the school at the Smart Bengal Hackathon and other programming competitions.}
+  \resumeItemListEnd
+\resumeSubHeadingListEnd
+\section{Projects}
+\resumeSubHeadingListStart
+  \resumeProjectHeading{\textbf{\href{https://github.com/DJJW26/traffic_park}{Park Smart}} $|$ \emph{Flutter, Dart, FastAPI, PostgreSQL}}{}
+  \resumeItemListStart
+    \resumeItem{Built an Android reservation app with time-based pricing, attendant check-in and maintenance closures.}
+    \resumeItem{Prevented overlapping bookings with a PostgreSQL exclusion constraint and made confirmation retries return the original booking reference.}
+  \resumeItemListEnd
+  \resumeProjectHeading{\textbf{\href{https://github.com/DJJW26/flakefinder}{flakefinder}} $|$ \emph{TypeScript, Node.js, GitHub Actions}}{}
+  \resumeItemListStart
+    \resumeItem{Built a CLI and GitHub Action to flag intermittent tests in pull requests and HTML dashboards using Playwright, pytest and Go reports.}
+  \resumeItemListEnd
+  \resumeProjectHeading{\textbf{\href{https://github.com/DJJW26/hookline}{hookline}} $|$ \emph{Go, Bubble Tea}}{}
+  \resumeItemListStart
+    \resumeItem{Built a terminal UI to capture, search and replay webhooks with local JSONL history, payload diffs and fixture export.}
+  \resumeItemListEnd
+  \resumeProjectHeading{\textbf{\href{https://github.com/DJJW26/CloudSim}{Energy-Aware VM Placement}} $|$ \emph{Java, CloudSim 3.0.3}}{}
+  \resumeItemListStart
+    \resumeItem{Simulated 16 VMs on 10 hosts. PABFD cut energy use by 48.6\% versus Round-Robin without SLA violations. MBFD with migration saved 57.7\% with a 3\% violation rate.}
+  \resumeItemListEnd
+  \resumeProjectHeading{\textbf{\href{https://djjw26.github.io/portfolio/work/speech-evaluation/}{Speech Evaluation Web Application}} $|$ \emph{Python, Flask, Hugging Face}}{}
+  \resumeItemListStart
+    \resumeItem{Led a team of three and built the Flask backend to analyse sentiment, pitch and facial expressions in videos.}
+  \resumeItemListEnd
+\resumeSubHeadingListEnd
+\section{Technical Skills}
+\begin{itemize}[leftmargin=0.15in,label={}]
+  \small{\item{
+    \textbf{Languages}{: C, C++, Java, Python, JavaScript, TypeScript, Go, Dart} \\
+    \textbf{Web \& Mobile}{: HTML, CSS, SvelteKit, Node.js, Express.js, FastAPI, Flask, Flutter} \\
+    \textbf{Data \& Tools}{: PostgreSQL, MongoDB, Firebase, Supabase, NumPy, CloudSim, Git, GitHub Actions, npm} \\
+    \textbf{Developer Tools}{: VS Code, IntelliJ IDEA, Android Studio, Figma, Canva} \\
+    \textbf{Fundamentals}{: Data structures, algorithms, object-oriented programming, system design}
+  }}
+\end{itemize}
+\end{document}

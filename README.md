@@ -45,7 +45,7 @@ Open a title in [Work](https://djjw26.github.io/portfolio/work/) and choose **Tr
 | [hookline](https://djjw26.github.io/portfolio/work/hookline/) | A pulse travels around a replay arrow | Edit a greeting and replay the webhook. A simulated receiver echoes the change locally. |
 | [Energy-Aware VM Placement](https://djjw26.github.io/portfolio/work/cloudsim/) | Floating server racks | Compare energy, migrations and SLA violations across four recorded placement policies. |
 | [Speech Evaluation](https://djjw26.github.io/portfolio/work/speech-evaluation/) | A responsive waveform | Explore how the app examines sentiment, pitch and facial expression. |
-| [Parking Lot](https://djjw26.github.io/portfolio/work/parking-lot/) | An isometric city | Toggle spaces in a sample lot and watch the available count change. |
+| [Park Smart](https://djjw26.github.io/portfolio/work/parking-lot/) | An isometric city | Choose a time and space, recover a lost confirmation and check a vehicle in and out. The simulation uses sample data. |
 
 ## Playground
 
@@ -71,6 +71,8 @@ The 12 presets are Orbit, Neon, Laser, Acid, Ember, Neom, Supernova, Glacier, Ra
 **Save** stores a favorite in this browser. **Remove** deletes that favorite. **Copy link** shares the colors, glow, density and contrast setting. Rendering quality stays local. **Auto** adapts to frame timing, **Performance** reduces rendering work and **Ultra** favors detail.
 
 ## Navigation and résumé
+
+Keep future résumé updates in [Jake’s Résumé format](https://www.overleaf.com/latex/templates/jakes-resume/syzfjbzwjncs). Edit [the LaTeX source](Divij-Jhunjhunwala-Resume.tex), compile with pdfLaTeX and sync the PDF at the repository root and in `client/public/` before building. Keep the Word copy and website preview in sync.
 
 - Use **Ctrl+K** or **⌘K**, or select the search icon. Search for a project, section or action. Use ↑ and ↓ to move, Enter to choose and Esc to close.
 - In [Experience](https://djjw26.github.io/portfolio/#experience), hover over or focus the roles to see the aperture and robot path respond. **View résumé** opens a reading view. **Download PDF** saves the [original résumé](https://djjw26.github.io/portfolio/Divij-Jhunjhunwala-Resume.pdf).

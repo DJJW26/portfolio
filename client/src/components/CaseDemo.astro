@@ -1,4 +1,5 @@
 ---
+import ParkDemo from './ParkDemo.astro'
 interface Props { slug: string }
 const { slug } = Astro.props
 const demos: Record<string, string[]> = {
@@ -6,7 +7,7 @@ const demos: Record<string, string[]> = {
   hookline: ['Local simulation', 'Replay a delivery', 'Change the greeting and replay the captured request. The simulated receiver echoes the edit here. No request leaves this page.'],
   cloudsim: ['Recorded results', 'Compare placement policies', 'Choose a placement policy to compare energy use and service-level agreement (SLA) violations across the same 10 hosts and 16 VMs.'],
   'speech-evaluation': ['Model workflow', 'How the speech analysis works', 'Follow each path from the uploaded speech video through the Flask backend. Select a signal to see what the model examines.'],
-  'parking-lot': ['Illustrative example', 'Parking availability', 'Try a simplified parking layout. Select a space to mark an arrival or departure and see the free count change. This example uses sample data.'],
+  'parking-lot': ['Browser simulation', 'Reserve a space', 'Pick a time and a space, then follow the booking from confirmation to check-out. Try interrupting the confirmation to see how a driver recovers it. All data here is fictional.'],
 }
 const policies = [
   ['Baseline','30.14','0%','0','0.00%','First-fit placement charges every host at maximum power, even under light load.'],
@@ -86,22 +87,7 @@ const demo = demos[slug]
           <div class="readout" role="status" aria-atomic="true"><strong></strong><p></p></div>
         </>
       )}
-      {slug === 'parking-lot' && (
-        <>
-          <div class="lot" role="group" aria-label="Occupied spaces">
-            {Array.from({ length: 10 }, (_, i) => (
-              <button type="button" aria-label={'Space ' + (i+1) + ' occupied'} aria-pressed={[0,2,3,6,8,9].includes(i) ? 'true' : 'false'}>
-                {String(i+1).padStart(2,'0')}
-                <svg viewBox="0 0 30 52" aria-hidden="true">
-                  <rect x="2" y="1" width="26" height="50" rx="7" fill="currentColor" />
-                  <path d="M5 11Q15 6 25 11L22 19H8ZM5 42Q15 45 25 42L22 36H8ZM5 15L7 20V35L5 39ZM25 15L23 20V35L25 39Z" fill="var(--frame)" />
-                </svg>
-              </button>
-            ))}
-          </div>
-          <output></output>
-        </>
-      )}
+      {slug === 'parking-lot' && <ParkDemo />}
     </div>
   </section>
 )}
@@ -132,17 +118,6 @@ const demo = demos[slug]
         event.preventDefault()
         output.value = 'HTTP 200 · ' + JSON.stringify({ hello: field.value })
       }
-    }
-    if (demo.dataset.demo === 'parking-lot' && output) {
-      const count = () => {
-        const used = buttons.filter(b => b.getAttribute('aria-pressed') === 'true').length
-        output.value = (buttons.length - used) + ' free · ' + used + ' occupied'
-      }
-      for (const space of buttons) space.onclick = () => {
-        space.setAttribute('aria-pressed', String(space.getAttribute('aria-pressed') !== 'true'))
-        count()
-      }
-      count()
     }
     const readout = demo.querySelector('.readout')
     if (readout) {
@@ -203,11 +178,6 @@ const demo = demos[slug]
   .branches button:nth-child(2)::before { height:2.5rem; margin-top:.5rem; }
   .branches small { display:block; margin-bottom:.2rem; color:var(--muted); font-size:inherit; }
   .branches button[aria-pressed=true] { box-shadow:inset 0 -1px currentColor; }
-  .lot { display:grid; grid-template-columns:repeat(5,1fr); row-gap:2rem; margin-block:.5rem 1.5rem; }
-  .lot button { border-inline-start:1px solid var(--line); }
-  .lot button:nth-child(5n) { border-inline-end:1px solid var(--line); }
-  .lot svg { display:block; width:clamp(1.5rem,4vw,2rem); margin:.4rem auto; }
-  .lot [aria-pressed=false] svg { visibility:hidden; }
   /* The mobile dock sits below the demo, so leave room for its controls. */
   @media(max-width:780px) {
     .experiment { scroll-margin-top:0; }
@@ -215,7 +185,7 @@ const demo = demos[slug]
   @media(max-width:480px) and (max-height:680px) {
     .experiment { padding-block:1.25rem; gap:1rem; }
   }
-  .lot + output { text-align:center; }
+
   @media (min-width:900px) {
     .experiment { grid-template-columns:2fr 3fr; gap:5vw; }
     .diagram { font-size:clamp(.8rem,1vw,.91rem); }
