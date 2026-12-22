@@ -963,6 +963,12 @@ export function mount(stage: HTMLElement) {
   window.addEventListener(
     'pointermove',
     (event) => {
+      // The inline navigation link must not pull the field or rotate it.
+      if (event.target instanceof Element && event.target.closest('.genesis-link')) {
+        hovering = button = false
+        hover = 0
+        return
+      }
       hovering = event.pointerType !== 'touch'
       button =
         event.target instanceof Element &&
