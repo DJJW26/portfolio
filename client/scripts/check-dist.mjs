@@ -19,7 +19,13 @@ assert.match(home, /data-stage/)
 assert.match(home, /data-motion-toggle/)
 assert.ok(home.includes(base + 'art/form-0.webp'))
 assert.doesNotMatch(home, /data-mercury-splash/)
-assert.equal([...home.matchAll(/data-pose="/g)].length, 6)
+assert.equal([...home.matchAll(/data-pose="/g)].length, 8)
+assert.deepEqual([...home.matchAll(/data-project-id="([^"]+)"/g)].map(m => m[1]),
+  ['flakefinder', 'hookline', 'cloudsim', 'parking-lot'])
+for (const slug of ['flakefinder', 'hookline', 'cloudsim', 'parking-lot']) {
+  assert.ok(home.includes(base + 'work/' + slug + '/#demo'))
+  assert.ok(read('work/' + slug + '/index.html').includes('id="demo"'))
+}
 assert.match(home, /id="experience"/)
 assert.match(home, /Mirai Innovations/)
 assert.match(home, /Team Genesis/)
@@ -87,7 +93,7 @@ for (const html of [
   }
 }
 
-for (let i = 0; i < 6; i++) {
+for (let i = 0; i < 8; i++) {
   const file = 'form-' + i + '.webp'
   const maxKiB = i === 0 ? 220 : 110
   assert.ok(home.includes(base + 'art/' + file))
@@ -111,5 +117,5 @@ assert.ok(
 )
 
 console.log(
-  'Verified generated pages, project links, Pages asset paths, résumé, and all six artwork budgets.',
+  'Verified generated pages, project links, Pages asset paths, résumé, and all eight artwork budgets.',
 )

@@ -1,3 +1,4 @@
+import { experiencePoint } from './experience-forms'
 import { projectPoint } from './project-forms'
 
 export const strands = 160
@@ -77,7 +78,7 @@ function wave(i: number, t: number): Point {
 // Generate a few strands at a time so preparing the next chapter does not
 // monopolize the main thread during scroll.
 export function fill(
-  index: number,
+  index: number | 'aperture',
   data: Float32Array,
   start: number,
   stop: number,
@@ -86,14 +87,11 @@ export function fill(
     for (let j = 0; j < steps; j++) {
       const t = j / (steps - 1),
         n = i * steps + j
-      const p =
-        index === 0
-          ? core(i, t)
-          : index === 4
-            ? aperture(i, t)
-            : index === 5
-              ? wave(i, t)
-              : projectPoint(index - 1, i, t, hash(n))
+      const p = index === 0 ? core(i, t)
+        : index === 'aperture' ? aperture(i, t)
+        : index === 7 ? wave(i, t)
+        : index === 5 || index === 6 ? experiencePoint(index, i, t)
+        : projectPoint(index - 1, i, t, hash(n))
       data.set(p, n * 4)
     }
   }

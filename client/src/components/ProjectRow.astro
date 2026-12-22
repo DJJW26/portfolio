@@ -21,6 +21,12 @@ const actions: Record<string,string> = {
   'speech-evaluation': 'Explore the models',
   'parking-lot': 'Try a reservation',
 }
+const introductions: Record<string, string> = {
+  flakefinder: 'A test failed, then passed on retry. I built flakefinder to keep both results and flag failures that keep coming back.',
+  hookline: 'Capture a webhook once, edit its payload and replay it against a local server without leaving the terminal.',
+  cloudsim: 'I ran 16 virtual machines on 10 simulated hosts. Changing where they ran cut energy use by 48.6% against the baseline, with no migrations or SLA violations.',
+  'parking-lot': 'Drivers reserve a space on Android. Attendants see the same booking and can follow it from arrival to check-out.',
+}
 const action = actions[project.id] ?? 'View project'
 ---
 <article data-project-id={project.id} style={{ '--image-name': 'art-' + project.id }} class:list={['project', { flip, 'text-only': !art }]}>
@@ -33,13 +39,33 @@ const action = actions[project.id] ?? 'View project'
     </a>
   )}
   <div class="project-copy">
-    <Heading class="project-title" data-project-title style={{ '--title-name': 'title-' + project.id }}><a href={href}>{title}</a></Heading>
-    <p class="summary">{summary}</p>
+    <Heading class="project-title" data-project-title style={{ '--title-name': 'title-' + project.id }}><a href={href}>{pose && project.id === 'cloudsim' ? 'CloudSim' : title}</a></Heading>
+    <p class="summary">{pose ? introductions[project.id] ?? summary : summary}</p>
     <ul class="stack" aria-label="Technologies">
       {stack.map((item) => <li>{item}</li>)}
     </ul>
-    <a class="text-link" href={href} aria-label={action + ' · ' + title}>{action}</a>
+    {pose ? (
+      <div class="project-actions">
+        <a class="demo-link" href={href + '#demo'} aria-label={action + ' · ' + title}>
+          <svg width="14" height="16" viewBox="0 0 14 16" fill="currentColor" aria-hidden="true"><path d="M2 1.5 13 8 2 14.5Z"/></svg>
+          {action}
+        </a>
+        <a class="case-link" href={href} aria-label={'Read about ' + title}>Case study <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 11 11 3M4 3h7v7"/></svg></a>
+      </div>
+    ) : <a class="text-link" href={href} aria-label={action + ' · ' + title}>{action}</a>}
   </div>
 </article>
 
 <script>import '../scripts/project-motion';</script>
+
+<style>
+  .project-actions { display:flex; flex-wrap:wrap; align-items:center; gap:.3rem 1.45rem }
+  .project-actions a { display:inline-flex; align-items:center; gap:.5rem; min-height:44px; text-decoration:none; font-weight:530 }
+  .demo-link { color:var(--accent) }
+  .case-link { color:var(--muted); font-size:.94rem }
+  .project-actions a:is(:hover,:focus-visible) { color:var(--ink); text-decoration:underline }
+  @media (prefers-reduced-motion:no-preference) {
+    :global(html[data-motion=auto]) .project-actions svg { transition:transform .22s ease }
+    :global(html[data-motion=auto]) .project-actions a:hover svg { transform:translateX(3px) }
+  }
+</style>

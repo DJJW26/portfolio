@@ -1,12 +1,12 @@
 import { titleMotion } from './title-motion'
-import { choreography, illumination } from './choreography'
+type Motion = typeof import('./choreography')
 import { letterField } from './letter-field'
 import { interactions } from './interaction'
 import { count, steps, strands, fill } from './forms'
 
-// Each vertex has a stable identity through all six forms. The same pair
+// Each vertex has a stable identity through all eight forms. The same pair
 // of buffers feeds the threads, glowing grains and instanced crystal faces.
-const vertex = `#version 300 es
+const vertex = ({ choreography, illumination }: Motion) => `#version 300 es
 precision highp float;
 layout(location=0) in vec4 A;
 layout(location=1) in vec4 B;
@@ -79,13 +79,9 @@ void main(){
 
   float cloud=1.-smoothstep(0.,.75,abs(phase-3.));
   float hero=1.-smoothstep(0.,1.,phase);
-  float iris=1.-smoothstep(0.,.72,abs(phase-4.));
-  float solid=smoothstep(0.,1.,phase)*(1.-smoothstep(4.,5.,phase));
+  float solid=smoothstep(0.,1.,phase)*(1.-smoothstep(6.,7.,phase));
   vec4 v=mix(A,B,m);
   vec3 p=v.xyz;
-  // The aperture contracts from the inside, leaving the barrel stationary.
-  float blade=iris*(1.-smoothstep(.14,.35,length(p.xy)));
-  p.xy=rot(blade*.24*sin(clock*.93))*p.xy*(1.+.2*blade*sin(clock*.93));
   float a=clock*.55+lane*.147;
   // Differential rotation opens and closes the lobes of the organism.
   float breath=sin(clock*1.28);
@@ -313,10 +309,10 @@ void main(){
   color=vec4(tint.rgb*a,a);
 }`
 
-function buildProgram(gl: WebGL2RenderingContext) {
+function buildProgram(gl: WebGL2RenderingContext, motion: Motion) {
   const program = gl.createProgram()!
   for (const [kind, code] of [
-    [gl.VERTEX_SHADER, vertex],
+    [gl.VERTEX_SHADER, vertex(motion)],
     [gl.FRAGMENT_SHADER, fragment],
   ] as const) {
     const shader = gl.createShader(kind)!
@@ -344,13 +340,16 @@ function plot() {
     const r = node.getBoundingClientRect()
     const x = r.left + r.width / 2,
       y = r.top + scrollY + r.height / 2
-    const focus = i === 0 ? 0 : Math.min(maxScroll, y - innerHeight * 0.52)
+    // Keep each mobile subject assembled while the reader reaches its links.
+    const anchor = innerWidth <= 780 && i > 0 && i < nodes.length - 1
+      ? Math.min(innerHeight * .52, Math.max(innerHeight * .44, r.height / 2 + 12)) : innerHeight * .52
+    const focus = i === 0 ? 0 : Math.min(maxScroll, y - anchor)
     return { x, y, size: r.width, focus, maxScroll }
   })
 }
 const mix = (a: number, b: number, t: number) => a + (b - a) * t
 const clamp = (v: number) => Math.min(1, Math.max(v, 0))
-export function mount(stage: HTMLElement) {
+export function mount(stage: HTMLElement, motion: Motion) {
   const canvas = document.createElement('canvas')
   const context = canvas.getContext('webgl2', {
     alpha: true,
@@ -360,7 +359,7 @@ export function mount(stage: HTMLElement) {
   })
   if (!context) return
   const gl = context
-  const program = buildProgram(gl)
+  const program = buildProgram(gl, motion)
   const uniform = (key: string) => gl.getUniformLocation(program, key)
   const u = {
     roles: uniform('roles'),
@@ -724,7 +723,7 @@ export function mount(stage: HTMLElement) {
     gl.uniform1i(u.mobile, +mobile)
 
     // Keep the approach to the wave clear of the Experience text column.
-    const shift = !mobile && index === 4 ? 0.15 : 0
+    const shift = !mobile && index === 6 ? 0.15 : 0
     const x = mix(
       mix(a.x, b.x, m) - arc * shift * Math.min(innerWidth, 1600),
       innerWidth * 0.5,
@@ -764,7 +763,7 @@ export function mount(stage: HTMLElement) {
         project.matches(':hover,:focus-within'))
     const response = 1 - Math.exp(-dt / 135)
     const role =
-      pose === 4
+      pose === 5 || pose === 6
         ? roles.findIndex(
             (el, i) =>
               i === touched ||

@@ -5,7 +5,7 @@ import Journey from '../components/Journey.astro'
 import Site from '../layouts/Site.astro'
 import ProjectRow from '../components/ProjectRow.astro'
 import { local, publishedProjects } from '../lib/site'
-const projects = (await publishedProjects()).filter(({ data }) => data.featured).slice(0, 3)
+const projects = (await publishedProjects()).filter(({ data }) => data.featured)
 ---
 <Site home>
   <section class="hero" aria-labelledby="hero-title">
@@ -46,40 +46,40 @@ const projects = (await publishedProjects()).filter(({ data }) => data.featured)
       </div>
     </header>
     <div class="experience-layout">
-      <Form index={4} />
-      <div>
-        <article class="role" tabindex="0" aria-labelledby="vision-role">
-          <div>
-            <p class="role-period"><time datetime="2026-10-01">1 Oct 2026</time> – Present</p>
-            <h3 id="vision-role">Mirai Innovations</h3>
-            <p class="role-title">Software Intern</p>
-          </div>
-          <p class="role-copy">I built the computer vision software and the LAYER Expert System, the clothing recommendation engine for Mirai’s virtual try-on kiosk. I also worked on garment positioning, system design and cloud integration, and helped reduce latency.</p>
-          <nav class="robots" aria-label="Mirai Innovations">
-            <a class="text-link" href={local('work/mirai/')}>Explore LAYER</a>
-            <a href={local('work/mirai/#pilot')}>MAX pilot</a>
-          </nav>
-        </article>
-        <article class="role" tabindex="0" aria-labelledby="robotics-role">
-          <div>
-            <p class="role-period"><time datetime="2026-07">Jul 2026</time> – Present</p>
-            <h3 id="robotics-role">Team Genesis</h3>
-            <p class="role-title">Software &amp; AI · LFR Project Manager</p>
-          </div>
-          <p class="role-copy">At VIT Chennai’s humanoid robotics team, I worked on how KP-17 walks and how RKP recognises people and moves around them. I manage our line-following robot project and lead its software development.</p>
-          <nav class="robots" aria-label="Team Genesis projects">
-            <a class="text-link" href={local('work/robotics/')}>Explore Team Genesis</a>
-            <a href={local('work/robotics/#rkp')}>RKP</a>
-            <a href={local('work/robotics/#kp17')}>KP-17</a>
-            <a href={local('work/robotics/#lfr')}>LFR</a>
-          </nav>
-        </article>
-      </div>
+      <Form index={5} />
+      <article class="role" aria-labelledby="vision-role">
+        <p class="role-period"><time datetime="2026-10-01">Oct 2026</time> – Present</p>
+        <h3 id="vision-role">Mirai Innovations</h3>
+        <p class="role-title">Software Intern</p>
+        <p class="role-copy">I built the body detection software for LAYER’s virtual try-on kiosk and its recommendation engine, the LAYER Expert System. I also helped align garments to each shopper’s pose and cut the wait for a try-on.</p>
+        <nav class="role-links" aria-label="Mirai Innovations">
+          <a class="text-link" href={local('work/mirai/')}>Explore LAYER</a>
+          <a class="photo-link" href={local('work/mirai/#pilot')}>
+            <img src={local('art/layer-pilot.webp')} loading="lazy" width="72" height="52" alt=""/>
+            MAX pilot
+          </a>
+        </nav>
+      </article>
+    </div>
+    <div class="experience-layout genesis">
+      <Form index={6} />
+      <article class="role" aria-labelledby="robotics-role">
+        <p class="role-period"><time datetime="2026-07">Jul 2026</time> – Present</p>
+        <h3 id="robotics-role">Team Genesis</h3>
+        <p class="role-title">Software &amp; AI · LFR Project Manager</p>
+        <p class="role-copy">I programmed KP-17’s gait and helped RKP recognise when someone was speaking to it. I also synchronised RKP’s gestures with its speech. I now manage the team’s line-following robot project and lead its software development.</p>
+        <nav class="role-links" aria-label="Team Genesis projects">
+          <a class="text-link" href={local('work/robotics/')}>Explore Team Genesis</a>
+          <a href={local('work/robotics/#rkp')}>RKP</a>
+          <a href={local('work/robotics/#kp17')}>KP-17</a>
+          <a href={local('work/robotics/#lfr')}>LFR</a>
+        </nav>
+      </article>
     </div>
   </section>
 
   <section id="about" class="about">
-    <div class="shell"><Form index={5} /></div>
+    <div class="shell"><Form index={7} /></div>
     <div class="shell about-inner">
       <h2>About me</h2>
       <div class="about-copy">
@@ -93,11 +93,20 @@ const projects = (await publishedProjects()).filter(({ data }) => data.featured)
 </Site>
 
 <style>
-  .robots {display:flex;flex-wrap:wrap;align-items:center;gap:0 1rem;margin-top:.75rem}
-  .robots a {display:inline-flex;align-items:center;min-height:44px}
-  .robots a:not(.text-link) {font:.82rem var(--mono);text-decoration:none}
-  .robots a:hover {color:var(--accent)}
-  @media (max-width: 355px) { .robots .text-link {flex-basis:100%} }
+  .role-links { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem 1.3rem; margin-top:1.5rem }
+  .role-links a { display:inline-flex; align-items:center; min-height:44px }
+  .role-links a:not(.text-link) { font:.9rem var(--mono); text-decoration:none }
+  .role-links a:hover { color:var(--accent) }
+  .photo-link { gap:.7rem }
+  .photo-link img { width:4.5rem; height:3.25rem; object-fit:cover; border-radius:.25rem }
+  @media (prefers-reduced-motion:no-preference) {
+    :global(html[data-motion=auto]) .photo-link img { transition:transform .28s ease }
+    :global(html[data-motion=auto]) .photo-link:is(:hover,:focus-visible) img { transform:rotate(-4deg) scale(1.1) }
+  }
+  @media (max-width:780px) {
+    .role-links { margin-top:1rem; gap:.25rem 1rem }
+    .genesis .text-link { flex-basis:100% }
+  }
   .resume-options {display:flex; gap:1.25rem; flex-wrap:wrap; align-items:center; font-size:clamp(.88rem,2vw,1rem)}
   .resume-options button {font:inherit; font-weight:540; cursor:pointer; background:none; border:0; padding:0; min-height:44px; text-underline-offset:.27em}
   .resume-options a {display:flex; align-items:center; min-height:44px}

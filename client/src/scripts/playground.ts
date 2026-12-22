@@ -149,7 +149,7 @@ function colors() {
 function form() {
   shape.textContent = kind || formations[index]
   if (index === 0 || index === 2 || index === 4) {
-    fill([0, 0, 4, 0, 5][index], base, 0, strands)
+    fill(index === 0 ? 0 : index === 2 ? 'aperture' : 7, base, 0, strands)
     return
   }
   for (let i = 0; i < count; i++) {

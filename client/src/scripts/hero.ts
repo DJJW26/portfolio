@@ -24,8 +24,8 @@ function sync() {
       : 'Auto'
   }
   if (stage && active)
-    scene ??= import('./scene')
-      .then((m) => m.mount(stage))
+    scene ??= Promise.all([import('./scene'), import('./choreography')])
+      .then(([scene, motion]) => scene.mount(stage, motion))
       .catch((err) => {
         console.warn(err)
         return undefined
@@ -55,7 +55,7 @@ sync()
 // A few satellite grains gather at the edge of an action on approach.
 // Their lifetime is scoped to that interaction, including on static pages.
 for (const link of document.querySelectorAll<HTMLElement>(
-  '.play-cue, .project-copy .text-link, .primary-action, .contact-inner:not(.closing) .contact-email',
+  '.play-cue, .project-copy .text-link, .project-copy .demo-link, .primary-action, .contact-inner:not(.closing) .contact-email',
 )) {
   link.addEventListener('pointerenter', (event) => {
     if (event.pointerType !== 'mouse' || off || system.matches || !link.animate)

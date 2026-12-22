@@ -79,14 +79,16 @@ with sync_playwright() as pw:
     for i in [1,2,3,4]:
         p.locator('[data-pose="'+str(i)+'"]').evaluate('el=>el.scrollIntoView({block:"center"})')
         p.wait_for_function('i=>Math.abs(uniform("phase")-i)<.01',arg=i)
-        if i!=4:
+        if i<=4:
             p.locator('.project-copy').nth(i-1).hover()
             p.wait_for_function('uniform("demo")>.85')
         if args.shots:
             p.screenshot(path=args.shots/f'pose-{i}.jpg')
     for i in [0,1]:
         el=p.locator('.experience .role').nth(i)
-        el.hover() if i==0 else el.evaluate('el=>el.focus({preventScroll:true})')
+        p.locator(f'[data-pose="{5+i}"]').evaluate('el=>el.scrollIntoView({block:"center"})')
+        p.wait_for_function('i=>Math.abs(uniform("phase")-i)<.01',arg=5+i)
+        el.hover() if i==0 else el.locator('a').first.evaluate('el=>el.focus({preventScroll:true})')
         if i==1: p.mouse.move(20,420)
         p.wait_for_function('i=>uniform("roles")[i]>.85',arg=i)
         if args.shots:
@@ -98,6 +100,6 @@ with sync_playwright() as pw:
         p.screenshot(path=args.shots/'contact.jpg')
     p.mouse.move(20,400)
     p.wait_for_function('uniform("contact")[3]<.1')
-    print('All three projects, lens and track, contact gather and release passed')
+    print('All four projects, fitting scan and robot, contact gather and release passed')
     b.close()
     assert not errors,errors

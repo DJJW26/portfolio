@@ -130,6 +130,10 @@ const demo = demos[slug]
       select(buttons.find(b => b.getAttribute('aria-pressed') === 'true')!)
     }
     demo.hidden = false
+    if (location.hash === '#demo') {
+      demo.scrollIntoView({ block: 'start' })
+      demo.focus({ preventScroll: true })
+    }
     document.querySelector('.case-actions a[href="#demo"]')?.removeAttribute('hidden')
   }
 </script>

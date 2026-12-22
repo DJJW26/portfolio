@@ -10,7 +10,7 @@ stack:
   - FastAPI
   - PostgreSQL
 order: 5
-featured: false
+featured: true
 repository: https://github.com/DJJW26/traffic_park
 ---
 

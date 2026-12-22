@@ -185,7 +185,7 @@ def exercise(browser, mobile):
         (p.touchscreen.tap if mobile else p.mouse.click)(cx, cy)
         state = frame(200)
         assert .18 < state['blast'] < .22, (slot.get_attribute('data-pose'), state)
-    print(f'All six particle forms respond at {w}px', flush=True)
+    print(f'All eight particle forms respond at {w}px', flush=True)
     p.emulate_media(reduced_motion='reduce')
     hit.wait_for(state='hidden')
     assert not errors, errors

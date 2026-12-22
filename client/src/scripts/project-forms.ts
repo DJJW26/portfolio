@@ -72,8 +72,8 @@ function stream(i: number, t: number): Point {
   const end = 0.139 * tau
   const c = cos(end),
     s = sin(end)
-  if (i < 80) {
-    const lane = i / 80
+  if (i < 48) {
+    const lane = i / 48
     const a = end + (0.78 + 0.034 * sin(tau * lane)) * tau * (1 - t)
     const b = tau * lane + 2 * t
     const w = 0.024 + 0.02 * t
@@ -83,6 +83,32 @@ function stream(i: number, t: number): Point {
       r * sin(a),
       0.061 * sin(b) + 0.041 * cos(a),
       0.47 + 0.29 * sin(b) + 0.28 * pulse(10 * (t - 0.75)),
+    ]
+  }
+  // Paired curved links lead from the waveform or replay loop to each
+  // hollow socket. The inner light pulses as a packet reaches the node.
+  if (i < 80) {
+    const side = i < 64 ? -1 : 1
+    const tilt = i % 16 < 8 ? -1 : 1
+    const part = i % 8
+    if (part < 2) {
+      const bend = t * t * (3 - 2 * t)
+      const x = side > 0 ? 0.207 : 0.27
+      const y = side > 0 ? 0 : 0.04
+      return [
+        side * (x + (0.41 - x) * t),
+        tilt * (y + (0.153 - y) * bend + part * 0.007),
+        0.024 * sin(Math.PI * t) + (side > 0 ? 0.046 * (1 - t) : 0),
+        0.71,
+      ]
+    }
+    const a = tau * t
+    const r = part < 4 ? 0.041 - 0.005 * (part - 2) : 0.015 - 0.003 * (part - 4)
+    return [
+      side * 0.45 + r * cos(a),
+      tilt * 0.157 + r * sin(a),
+      part < 4 ? 0 : 0.012,
+      part < 4 ? 0.74 : 0.31,
     ]
   }
   if (i < 112) {
@@ -160,16 +186,80 @@ function cloud(i: number, t: number): Point {
   ]
 }
 
+// The rehearsal lot has two banks of ten bays. Slot 7 is marked for the
+// reservation, as in the booking demo. Give each vehicle seven contours so
+// its windscreen and roof stay legible even on a low-density particle pass.
+const vehicles = [1, 3, 4, 5, 7, 8, 9, 11, 12, 14, 16, 18, 19, 20]
+function parking(i: number, t: number): Point {
+  const slot = i < 20 ? i : i < 118 ? vehicles[Math.floor((i - 20) / 7)] - 1 : 6
+  const side = slot < 10 ? 1 : -1
+  const x = ((slot % 10) - 4.5) * 0.085
+  const y = side * 0.185
+  const a = tau * t
+  if (i >= 132) {
+    // A suspended location pin with an open central ring.
+    const slice = i - 132
+    const ring = slice >= 21
+    const r = ring ? 0.034 - (slice - 21) * 0.001 : 0.089 - slice * 0.002
+    const drop = ring ? 0 : Math.max(0, -sin(a))
+    return [
+      x - y * 0.22 + r * cos(a) * (1 - 0.5 * drop),
+      x * 0.19 + y * 0.78 + 0.127 + r * (sin(a) - 0.67 * drop ** 5),
+      -y * 0.17 + 0.064 + slice * 0.001,
+      ring ? 0.65 : slice < 2 ? 1.3 : 0.45,
+    ]
+  }
+  let u = x,
+    v = y,
+    h = 0,
+    light = 0.86
+  if (i < 20) {
+    const across = Math.max(-1, Math.min(1, (t - 0.5) * 10))
+    u += across * 0.039
+    v += side * (0.102 - 0.5 * Math.max(0, Math.abs(t - 0.5) - 0.1))
+  } else if (i < 118) {
+    const slice = (i - 20) % 7
+    // Trace the chassis, then the windscreen and rear glass.
+    const dx = cos(a),
+      dy = sin(a)
+    const bevel = (dx ** 6 + dy ** 6) ** (-1 / 6)
+    if (slice < 3) {
+      u += dx * bevel * (0.029 + slice * 0.001)
+      v += side * dy * bevel * 0.078
+      h = 0.004 + 0.004 * slice
+      light = slice === 2 ? 0.77 : 0.36
+    } else {
+      const front = slice >= 5 ? 1 : -1
+      const edge = slice % 2
+      u += dx * bevel * (0.024 - 0.003 * edge)
+      v +=
+        side *
+        front *
+        (0.038 + (0.01 - 0.003 * edge) * dy * bevel - dx * dx * 0.005)
+      h = 0.015
+      light = 0.37
+    }
+  } else if (i < 130) {
+    u = (i - 123.5) * 0.072 + 0.039 * (t - 0.5)
+    v = 0
+    light = 0.24
+  } else {
+    u = 0.85 * (t - 0.5)
+    v = (i === 130 ? -1 : 1) * 0.301
+    light = 0.62
+  }
+  return [u - v * 0.22, u * 0.19 + v * 0.78 + h - 0.026, -v * 0.17 + h, light]
+}
+
+const projects = [execution, stream, cloud, parking]
+
 export function projectPoint(
   project: number,
   strand: number,
   t: number,
   seed: number,
 ): Point {
-  const p = (project === 0 ? execution : project === 1 ? stream : cloud)(
-    strand,
-    t,
-  )
+  const p = projects[project](strand, t)
   p[3] = Math.max(0.2, Math.min(1.5, p[3] * (0.78 + 0.32 * seed)))
   return p
 }

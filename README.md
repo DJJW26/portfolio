@@ -1,6 +1,6 @@
 # Organic Portfolio
 
-Divij Jhunjhunwala’s interactive portfolio. One field of particles travels through six shapes as you scroll. You can scatter it, pull it apart, or make a formation of your own.
+Divij Jhunjhunwala’s interactive portfolio. One field of particles travels through eight shapes as you scroll. You can scatter it, pull it apart, or make a formation of your own.
 
 [Open the portfolio](https://djjw26.github.io/portfolio/) · [Playground](https://djjw26.github.io/portfolio/playground/) · [All projects](https://djjw26.github.io/portfolio/work/) · [Build and development notes](client/README.md)
 
@@ -9,7 +9,7 @@ Divij Jhunjhunwala’s interactive portfolio. One field of particles travels thr
 <details>
 <summary>Reveal the hidden gestures and keyboard code</summary>
 
-**Supernova** — Wait for any of the six homepage shapes to settle. Press and hold it for **three seconds** without moving. The particles collapse inward, burst across the screen and reassemble. Moving too far starts a drag or scroll instead.
+**Supernova** — Wait for any of the eight homepage shapes to settle. Press and hold it for **three seconds** without moving. The particles collapse inward, burst across the screen and reassemble. Moving too far starts a drag or scroll instead.
 
 **Secret colors** — Close any dialog, click outside text fields and type **DIVIJ**. Uppercase and lowercase both work. Leave less than 1.4 seconds between letters. The background turns deep violet, the highlights turn amber and pink, and glow jumps to 126%. Save your current colors first if you want to return to them. Color studio → Reset restores Orbit.
 
@@ -31,13 +31,13 @@ Try tapping the first shape twice before it comes back together. The second hit 
 | Move the mouse to the top edge on desktop | The navigation peeks out before you start scrolling. The floating bar tracks the active section and reading progress. |
 | Hover over the email address, then copy it | The closing star field gathers around the address. Copying sends a ripple through it. |
 
-The six forms are the opening sculpture, test grid, webhook replay arrow, compute racks, camera aperture and wave. The wave dissolves into stars at Contact. Watch the browser tab for a smaller animated version of the opening shape.
+The eight forms are the opening sculpture, test grid, webhook network, compute racks, parking lot, virtual fitting model, humanoid robot and wave. The wave dissolves into stars at Contact. Watch the browser tab for a smaller animated version of the opening shape.
 
 On a phone, swipe to scroll and tap to scatter. The floating navigation and color wheel have 36px visible surfaces with 44px-tall touch areas. If the artwork stays still, check **Motion** in the footer and your device’s reduced-motion preference. The homepage uses still images when WebGL 2 or animation is unavailable.
 
 ## Project demos
 
-Open a title in [Work](https://djjw26.github.io/portfolio/work/) and choose **Try the demo**. Browsers with cross-document view transitions carry the selected artwork and title into the project and back. Move the pointer over a project illustration or tap it to see its response. Each project has a default color pair, and custom colors carry through.
+Use the play links in [Selected work](https://djjw26.github.io/portfolio/#projects) to jump straight to a demo, or open a title in [Work](https://djjw26.github.io/portfolio/work/) and choose **Try the demo**. Browsers with cross-document view transitions carry the selected artwork and title into the project and back. Move the pointer over a project illustration or tap it to see its response. Each project has a default color pair, and custom colors carry through.
 
 | Project | Illustration | Try it |
 | --- | --- | --- |
@@ -45,7 +45,7 @@ Open a title in [Work](https://djjw26.github.io/portfolio/work/) and choose **Tr
 | [hookline](https://djjw26.github.io/portfolio/work/hookline/) | A pulse travels around a replay arrow | Edit a greeting and replay the webhook. A simulated receiver echoes the change locally. |
 | [Energy-Aware VM Placement](https://djjw26.github.io/portfolio/work/cloudsim/) | Floating server racks | Compare energy, migrations and SLA violations across four recorded placement policies. |
 | [Speech Evaluation](https://djjw26.github.io/portfolio/work/speech-evaluation/) | A responsive waveform | Explore how the app examines sentiment, pitch and facial expression. |
-| [Park Smart](https://djjw26.github.io/portfolio/work/parking-lot/) | An isometric city | Choose a time and space, recover a lost confirmation and check a vehicle in and out. The simulation uses sample data. |
+| [Park Smart](https://djjw26.github.io/portfolio/work/parking-lot/) | Parking bays on the homepage and an isometric city in the case study | Choose a time and space, recover a lost confirmation and check a vehicle in and out. The simulation uses sample data. |
 
 ## Playground
 
@@ -75,6 +75,6 @@ The 12 presets are Orbit, Neon, Laser, Acid, Ember, Neom, Supernova, Glacier, Ra
 Keep future résumé updates in [Jake’s Résumé format](https://www.overleaf.com/latex/templates/jakes-resume/syzfjbzwjncs). Edit [the LaTeX source](Divij-Jhunjhunwala-Resume.tex), compile with pdfLaTeX and sync the PDF at the repository root and in `client/public/` before building. Keep the Word copy and website preview in sync.
 
 - Use **Ctrl+K** or **⌘K**, or select the search icon. Search for a project, section or action. Use ↑ and ↓ to move, Enter to choose and Esc to close.
-- In [Experience](https://djjw26.github.io/portfolio/#experience), hover over or focus the roles to see the aperture and robot path respond. **View résumé** opens a reading view. **Download PDF** saves the [original résumé](https://djjw26.github.io/portfolio/Divij-Jhunjhunwala-Resume.pdf).
+- In [Experience](https://djjw26.github.io/portfolio/#experience), hover over or focus the roles to watch the fitting scan and robot movement change. **View résumé** opens a reading view. **Download PDF** saves the [original résumé](https://djjw26.github.io/portfolio/Divij-Jhunjhunwala-Resume.pdf).
 - In [About](https://djjw26.github.io/portfolio/#about), expand the five milestones to read about school, engineering, robotics, the internship and independent projects. The small illustrations assemble as they enter view.
 - [Contact](https://djjw26.github.io/portfolio/#contact) includes email, a copy button, GitHub, LinkedIn, local time in Chennai, motion controls and a shortcut back to the top.

@@ -151,18 +151,37 @@ button { font: inherit; }
 canvas[data-field] { position: fixed; top:0; left:0; transform-origin:0 0; z-index:1; pointer-events:none; }
 main, .contact { overflow:clip; }
 .project.flip .form {grid-area:1/2}
-.experience-layout {display:grid;grid-template-columns:1fr 1.14fr;align-items:center;gap:6vw}
-.experience-layout .role {display:block}
-.role-copy {margin-top:1.25rem}
-.form-4 { aspect-ratio:1; }
-.form-5 { aspect-ratio:4.7; }
+.work-section .project { padding-block:clamp(2rem,4vw,4rem); }
+.work-section .project-title { font-size:clamp(2.4rem,5vw,5rem); }
+.work-section .stack { color:var(--muted); margin-block:1rem .85rem; font-size:.875rem; }
+.work-section .project-copy { min-width:0; }
+.experience-layout {
+  display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.14fr);
+  align-items:center; gap:6vw; border-bottom:1px solid var(--line);
+  padding-block:clamp(2rem,4vw,4rem);
+}
+.experience-layout.genesis { grid-template-columns:minmax(0,1.14fr) minmax(0,1fr); }
+.genesis .form { grid-area:1/2 }
+.experience-layout .role { display:block; border:0; padding:0; }
+.experience-layout h3 { font-size:clamp(2.1rem,4vw,4.25rem); font-weight:560; }
+.role-copy { margin-top:1.25rem; max-width:44ch; }
+.form-5, .form-6 { aspect-ratio:1; max-width: min(35rem, 72svh); margin-inline:auto; }
+.form-7 { aspect-ratio:4.7; }
 .contact-inner {padding-bottom:4rem}
 .contact-inner > :not(.form) {position:relative;z-index:3}
 @media(max-width:780px) {
   .project.flip .form {grid-area:auto}
-  .experience-layout {display:block}
-  .form-4 {width:min(82%,24rem); margin:0 auto}
-  .form-5 {aspect-ratio:3.2}
+  .experience-layout, .experience-layout.genesis {grid-template-columns:minmax(0,1fr); gap:1rem}
+  .genesis .form {grid-area:auto}
+  .form-5,.form-6 {width:min(80%,24rem,40svh)}
+  .form-7 {aspect-ratio:3.2}
+  .work-section .project { gap:.9rem; padding-block:1.75rem; }
+  .work-section .form { max-width:min(26rem,54svh); margin-inline:auto; }
+  .work-section .stack { margin-block:.75rem .3rem; gap:.2rem .9rem; }
+  .work-section .stack li + li::before { content:none; }
+  .work-section .project-actions a, .experience .role-links a {scroll-margin-block:5rem}
+  .work-section,.experience { padding-bottom:3rem; }
+  .experience-layout .role { padding-right:max(0px,32px - var(--gutter)); }
 }
 .nav-resume span {line-height:0}
 
@@ -235,7 +254,7 @@ button[data-scatter]:focus-visible { outline:1px dashed var(--accent); }
     box-shadow:0 0 12px color-mix(in srgb,var(--accent) 30%,transparent);
     animation:role-scan 2.2s ease-in-out infinite alternate;
   }
-  html[data-motion=auto] .role:last-child:is(:hover,:focus-within)::after {
+  html[data-motion=auto] .genesis .role:is(:hover,:focus-within)::after {
     width:10%; animation-name:role-trace; border-radius:50%;
   }
   @keyframes role-scan { to { transform:translateX(257%); } }

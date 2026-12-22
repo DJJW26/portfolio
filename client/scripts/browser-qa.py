@@ -124,7 +124,7 @@ def fallback(p, mode):
             await im.decode();
             return im.naturalWidth>1 && im.naturalHeight>1 && im.checkVisibility({opacityProperty:true,visibilityProperty:true});
         }))""")
-        check(len(stills)==6 and all(stills),f'{mode}: static images missing or hidden {stills}')
+        check(len(stills)==8 and all(stills),f'{mode}: static images missing or hidden {stills}')
     overflow(p,mode)
 
 def toggle(p):
@@ -233,9 +233,11 @@ def art(p):
     })""")
     end = p.evaluate('document.documentElement.scrollHeight-innerHeight')
     if not args.legacy:
-        check(len(targets)==6, f'{w} expected hero, 3 projects, experience and about: {targets}')
+        check(len(targets)==8, f'{w} expected hero, 4 projects, 2 roles and about: {targets}')
         for t in targets:
-            t['y']=round(t['center']-p.viewport_size['height']*.52)
+            h=p.viewport_size['height']
+            anchor = min(h*.52,max(h*.44,t['height']/2+12)) if w<=780 and t!=targets[-1] else h*.52
+            t['y']=round(t['center']-anchor)
         targets[0]['y']=0
         end=targets[-1]['y']
         check(p.locator(field).evaluate("c=>getComputedStyle(c).pointerEvents=='none'"),'field may intercept links')

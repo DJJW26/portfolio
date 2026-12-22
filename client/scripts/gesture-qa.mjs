@@ -50,7 +50,7 @@ function send(type, x = 965, detail = 1, pointerType = 'mouse') {
 }
 const update = (enabled = true, pose = 0) =>
   hand.update(now, 16, 965, 300, 600, pose, enabled)
-for (let pose = 0; pose < 6; pose++) {
+for (let pose = 0; pose < 8; pose++) {
   update(true, pose)
   send('pointerdown')
   send('pointermove', 966)
@@ -101,7 +101,7 @@ update()
 send('click', 0, 0)
 assert(update().blast === 0 && !update().nova)
 console.log(
-  'Passed 6 holds, release, repeat hits, drag, swipe, cancel, blur, visibility, disable and keyboard',
+  'Passed 8 holds, release, repeat hits, drag, swipe, cancel, blur, visibility, disable and keyboard',
 )
 
 // A drag can interrupt the full-screen burst without inheriting nova mode.
