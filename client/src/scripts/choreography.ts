@@ -69,4 +69,5 @@ export const illumination = `
   intensity*=gain+1.7*gleam;
   c=mix(c,accent,min(1.,gleam));
   c=mix(c,light,failure);
+  if(pose==5.) c=mix(c,lane>=84. ? accent : light,.96*settled);
 `

@@ -96,6 +96,9 @@ function mannequin(): Stroke[] {
     paths.push(
       line(
         i % 4 ? 0.44 : 1.2,
+        [59, 188, 26 * z],
+        [145 + 14 * c, 153 + 14 * c, 33 * z],
+        [184 + 36 * c, 109 + 12 * c, 42 * z],
         [214 + 43 * c, 29, 40 * z],
         [243 + 32 * c, -74 + 9 * c, 30 * z],
         [271 + 35 * c, -138 + 11 * c, 36 * z + 4],
@@ -136,12 +139,16 @@ function mannequin(): Stroke[] {
       ),
     )
   }
-  // Lower edge of the scan dissolves at the hip.
+  // Keep the torso visible behind the separate garment.
   for (let i = 0; i < 7; i++) {
     const k = i / 6
     paths.push(
       line(
         0.86,
+        [66 * k, 179, 46 - 25 * k * k],
+        [154 * k, 115, 72 - 44 * k * k],
+        [159 * k, 34, 70 - 45 * k * k],
+        [121 * k, -138, 55 - 34 * k * k],
         [152 * k, -253, 47 - 31 * k * k],
         [168 * k, -350, 61 - 41 * k * k],
         [161 * k, -435, 45 - 27 * k * k],
@@ -160,72 +167,39 @@ function mannequin(): Stroke[] {
   ]) {
     paths.push(ring(x, y, 10, 10, z, 0.57))
   }
-  // 42–79. Shirt pattern. The guides at the sleeve openings, neck and
-  // hem are parallel cuts through the same curved surface.
+  // 42–79. A flat cutout on its own plane in front of the body.
+  // Three inset seams define the crew neck, cuffs and straight hem.
+  const z = 166
   for (let i = 0; i < 3; i++) {
-    const b = i * 5
+    const d = 5 * i
     paths.push(
       line(
-        1.12,
-        [0, 121 - b, 77],
-        [31, 126 - b, 73],
-        [58, 149 - b, 60],
-        [68 + b, 184, 29],
+        0.84,
+        [0, 102 - d, z],
+        [26, 107 - d, z],
+        [48, 122 - d, z],
+        [63, 151 - d, z],
+        [147 - d, 126 - d, z],
+        [246 - d, 39 - d, z],
+        [189 - d, -32 + d, z],
+        [141 - d, 4 + d, z],
       ),
-    )
-    paths.push(
-      line(
-        1,
-        [70, 181 - b, 28],
-        [143, 157 - b, 30],
-        [190, 128 - b, 12],
-        [251, 27 - b, 6],
-        [162, -12 - b, 42],
-        [143, 47 - b, 56],
-      ),
+      line(1.06, [141 - d, 28, z], [141 - d, -240 + d, z], [0, -240 + d, z]),
     )
   }
-  for (let i = 0; i < 7; i++) {
-    const k = i / 6
-    paths.push(
-      line(
-        0.58,
-        [143 + k * 47, 157 - k * 29, 31],
-        [156 + 52 * k, 83, 53],
-        [162 + 88 * k, -12 + 39 * k, 41 - k * 35],
-      ),
-    )
-  }
-  for (let i = 0; i < 4; i++) {
-    const h = i * 5
-    paths.push(
-      line(
-        1,
-        [0, -297 + h, 79],
-        [54, -293 + h, 76],
-        [128, -299 + h, 56],
-        [161, -284 + h, 27],
-      ),
-    )
-  }
-  for (let i = 0; i < 21; i++) {
-    const k = (i + 0.25) / 20.25,
-      z = 1 - k * k
-    const neck = Math.min(1, k * 2)
-    const fold = sin(k * 19)
-    paths.push(
-      line(
-        i === 20 ? 1.35 : 0.56 + 0.17 * fold,
-        [143 * k, 121 + 55 * neck * neck - 20 * k * k, 30 + z * 46],
-        [147 * k, 54, 41 + z * 55],
-        [144 * k, 4, 47 + z * 54],
-        [135 * k, -87, 33 + z * 56 + 10 * fold],
-        [151 * k + 3 * fold, -156, 27 + z * 52 + 15 * fold],
-        [143 * k, -201, 37 + z * 58 - 9 * fold],
-        [158 * k + 7 * fold, -241, 27 + z * 51 + 19 * fold],
-        [161 * k, -284 - 14 * z, 26 + z * 52],
-      ),
-    )
+  // Parallel weft lines stop at the edges of the neckline and sleeves.
+  for (let i = 0; i < 32; i++) {
+    const y = 143 - 12 * i
+    const start = y <= 102 ? 0 : 63 * Math.sqrt((y - 102) / 49)
+    const edge =
+      y > 126
+        ? 63 + ((151 - y) * 84) / 25
+        : y > 39
+          ? 147 + ((126 - y) * 99) / 87
+          : y > 5
+            ? 246 - ((39 - y) * 57) / 71
+            : 141
+    paths.push(line(0.54, [start, y, z], [edge, y, z]))
   }
   return paths
 }
@@ -433,77 +407,61 @@ function robot(): Stroke[] {
     ),
     line(0.78, [244, -99, 17], [258, -109, 18], [274, -94, 17]),
   )
-  // 58–79. Upper legs pivot at the hips, lower legs at the knee bearings.
-  paths.push(ring(83, -37, 22, 22, 42, 0.8), ring(83, -37, 12, 12, 43, 0.79))
-  for (let i = 0; i < 5; i++) {
-    const z = 38 - 18 * i
-    paths.push(
-      line(
-        i === 0 ? 1.1 : 0.53,
-        [49, -69, z],
-        [54, -164, z],
-        [121, -160, z],
-        [133, -85, z],
-        [121, -60, z],
-        [49, -69, z],
-      ),
-    )
-  }
-  paths.push(
-    line(
-      0.83,
-      [69, -85, 46],
-      [75, -139, 47],
-      [102, -139, 47],
-      [111, -81, 45],
-      [69, -85, 46],
-    ),
-    ring(88, -198, 39, 39, 38, 1.14),
-    ring(88, -198, 25, 25, 44, 0.91),
-    ring(88, -198, 11, 11, 47, 0.73),
-  )
-  for (let i = 0; i < 5; i++) {
-    const z = 34 - 17 * i
-    paths.push(
-      line(
-        i === 0 ? 1.16 : 0.53,
-        [55, -229, z],
-        [45, -257, z],
-        [61, -355, z],
-        [124, -355, z],
-        [135, -256, z],
-        [121, -222, z],
-        [55, -229, z],
-      ),
-    )
-  }
-  paths.push(
-    line(
-      0.88,
-      [64, -246, 43],
-      [77, -331, 41],
-      [107, -331, 41],
-      [117, -246, 43],
-      [64, -246, 43],
-    ),
-    line(
-      0.84,
-      [74, -354, 28],
-      [74, -375, 29],
-      [112, -375, 29],
-      [112, -354, 28],
-    ),
-  )
+  // 58–61. One tapered column carries the torso down to a low chassis.
   for (let i = 0; i < 4; i++) {
-    const y = -425 + i * 5
+    const x = 75 - i * 19
     paths.push(
       line(
-        0.85,
-        [41, y, 74],
-        [162, y, 69],
-        [129, y + 20, -29],
-        [52, y + 20, -29],
-        [41, y, 74],
+        i === 0 ? 1.3 : 0.58,
+        [x, -65, 22],
+        [x * 0.82, -155, 26],
+        [x * 1.5, -217, 42],
+      ),
+    )
+  }
+  // 62–67. A bevelled, continuous deck, bumper and recessed sensor strip.
+  for (let i = 0; i < 4; i++) {
+    const y = -215 - i * 24
+    paths.push(
+      line(
+        i === 0 || i === 3 ? 1.28 : 0.56,
+        [0, y, 75],
+        [174, y, 73],
+        [216, y + 10, 32],
+        [193, y + 28, -56],
+        [0, y + 28, -56],
+      ),
+    )
+  }
+  paths.push(
+    line(1.14, [0, -291, 69], [160, -291, 64], [128, -345, 59], [0, -345, 59]),
+    line(0.87, [0, -311, 75], [101, -311, 74], [94, -328, 74], [0, -328, 75]),
+  )
+  // 68–75. Wide drive wheels with outer and inner sidewalls, rim and hub.
+  for (let i = 0; i < 6; i++) {
+    paths.push(
+      ring(
+        217 + i * 13,
+        -345 + i * 1.8,
+        62,
+        87,
+        52 - i * 8,
+        i === 0 || i === 5 ? 1.18 : 0.47,
+      ),
+    )
+  }
+  paths.push(
+    ring(282, -336, 46, 65, 16, 1.04),
+    ring(282, -336, 15, 22, 17, 0.67),
+  )
+  // 76–79. Four rotating spokes per wheel, projected with the rim.
+  for (let i = 0; i < 4; i++) {
+    const a = (i * PI) / 2
+    paths.push(
+      line(
+        1.2,
+        [282 + 15 * cos(a), -336 + 22 * sin(a), 18],
+        [282 + 46 * cos(a), -336 + 65 * sin(a), 18],
       ),
     )
   }
@@ -518,26 +476,28 @@ export function experiencePoint(pose: number, i: number, t: number): Point {
 
 export const experienceMotion = `
   if (pose==5. && settled>0.) {
-    float fit=settled*(.67+.33*roles.x);
-    float scan=.45*sin(clock*1.55);
-    float band=1.-smoothstep(.0,.065,abs(p.y-scan));
-    gleam+=fit*band*.67;
+    // Slide the foreground pattern into registration, then lift it away.
+    float floatOut=smoothstep(-.65,.7,cos(clock*1.05))*(1.-.88*roles.x);
+    float scan=.41*sin(clock*1.55);
+    float band=1.-smoothstep(.0,.052,abs(p.y-scan));
     if(lane>=84.){
-      // The fitting pass draws loose fabric onto the scanned body.
-      float loosen=fit*smoothstep(-.08,.24,p.y-scan);
-      p.x*=1.+.18*loosen;
-      p.z+=.04*loosen;
-      p.y+=.016*loosen*sin(12.*p.x+clock*1.75);
-      gain-=.46*loosen;
-    }else if(lane>=74.){
-      gleam+=fit*(.42+.84*band);
-    }else if(lane>=60.){
-      gain*=1.-smoothstep(.30,.43,-p.y)*settled;
+      vec3 cloth=v.xyz;
+      cloth.x+=.025+.107*floatOut;
+      cloth.y+=.012*sin(clock*1.7)-.017*floatOut;
+      cloth.z+=.045*floatOut;
+      p=mix(p,cloth,settled);
+      gain+=settled*(lane<96. ? .07 : .28);
+      gleam+=.12*band*settled;
+    }else{
+      p.x-=settled*(.025+.042*floatOut);
+      gain*=1.-.21*settled;
+      if(lane>=74.) gleam+=settled*(.27+.43*band);
+      else if(lane>=60.) gain*=1.-smoothstep(.30,.43,-p.y)*settled;
     }
   }else if(pose==6. && settled>0.){
     float power=settled*(.61+.39*roles.y);
     float side=mod(lane,2.)*2.-1.;
-    float stride=side*sin(clock*2.4)*power;
+    float swing=side*sin(clock*1.4)*power;
     if(lane<32.){
       p.xz=rot(.28*power*sin(clock*.93))*p.xz;
       if(lane>=14. && lane<18.) gleam+=power*.52;
@@ -552,13 +512,19 @@ export const experienceMotion = `
       if(lane>=98.){
         p.xy=elbow+rot(-side*power*(.30+.26*sin(clock*2.4)))*(p.xy-elbow);
       }
-      p.yz=vec2(shoulder.y,0.)+rot(.31*stride)*(p.yz-vec2(shoulder.y,0.));
-    }else {
-      if(lane>=138.){
-        p.yz=vec2(-.198,0.)+rot(.42*max(0.,stride))*(p.yz-vec2(-.198,0.));
+      p.yz=vec2(shoulder.y,0.)+rot(.19*swing)*(p.yz-vec2(shoulder.y,0.));
+    }else if(lane>=136.){
+      // Keep the axle fixed as the hubs roll and light runs over the tread.
+      if(lane>=152.){
+        vec2 radii=vec2(.046,.065);
+        vec2 hub=vec2(side*.282,-.336);
+        vec2 spoke=rot(-clock*1.5)*((v.xy-hub)/radii);
+        p.xy+=settled*(hub+spoke*radii-v.xy);
+      }else if(lane<148.){
+        gleam+=power*.35*pow(.5+.5*cos(6.283185*t*10.+clock*5.),6.);
       }
-      p.yz=vec2(-.037,0.)+rot(-.34*stride)*(p.yz-vec2(-.037,0.));
     }
-    p.y+=.007*power*cos(clock*4.8);
+    p.x+=.018*power*sin(clock*1.5);
+    if(lane<116.) p.y+=.004*power*cos(clock*3.);
   }
 `
