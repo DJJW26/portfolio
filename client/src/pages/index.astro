@@ -53,7 +53,11 @@ const projects = (await publishedProjects()).filter(({ data }) => data.featured)
             <h3 id="vision-role">Mirai Innovations</h3>
             <p class="role-title">Software Intern</p>
           </div>
-          <p class="role-copy">Mirai builds <a class="text-link" href="https://miraiinnovations.tech/">Layer</a>, a kiosk that lets shoppers see themselves in different outfits using a single photo. I work on the computer vision behind the try-on and help run the cloud infrastructure.</p>
+          <p class="role-copy">I built the computer vision software and the LAYER Expert System, the clothing recommendation engine for Mirai’s virtual try-on kiosk. I also worked on garment positioning, system design and cloud integration, and helped reduce latency.</p>
+          <nav class="robots" aria-label="Mirai Innovations">
+            <a class="text-link" href={local('work/mirai/')}>Explore LAYER</a>
+            <a href={local('work/mirai/#pilot')}>MAX pilot</a>
+          </nav>
         </article>
         <article class="role" tabindex="0" aria-labelledby="robotics-role">
           <div>

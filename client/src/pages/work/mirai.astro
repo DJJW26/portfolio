@@ -1,0 +1,137 @@
+---
+import Site from '../../layouts/Site.astro'
+import { local, name } from '../../lib/site'
+import '../../styles/case-entry.css'
+const modes = ['Kiosk','Body tracking','Virtual fit']
+---
+<Site title={'LAYER at Mirai Innovations · '+name} description="Building computer vision and clothing recommendations for LAYER, Mirai’s virtual try-on kiosk. With results from the Max URB_N pilot in Chennai." image="art/layer-pilot.webp">
+  <article class="shell layer">
+    <nav aria-label="LAYER">
+      <a href={local('#experience')}>← Experience</a>
+      <a href="#vision">Vision</a><a href="#les">LES</a><a href="#pilot">MAX pilot</a>
+    </nav>
+    <header>
+      <div class="title">
+        <p class="label">Mirai Innovations · Software Intern</p>
+        <h1>LAYER</h1>
+        <p class="intro">One photo, a whole rack of clothes.</p>
+        <p>At Mirai, I built the computer vision and recommendation software for a kiosk that lets shoppers see themselves in different outfits from a single full-length photo.</p>
+      </div>
+      <figure class="stage">
+        <canvas width="520" height="540" id="layer-art" aria-label="Particle illustration of the LAYER kiosk" role="img"></canvas>
+        <noscript><style is:inline>.layer .stage,.layer .controls,.layer .closet{display:none}</style></noscript>
+      </figure>
+      <div class="controls">
+        <div class="switch" role="group" aria-label="Explore LAYER">
+          {modes.map((mode,i)=><button type="button" aria-pressed={i===0?'true':'false'} aria-controls="layer-art">{mode}</button>)}
+        </div>
+        <p class="caption" aria-live="polite" id="layer-note">Interactive illustration · No camera access</p>
+      </div>
+    </header>
+    <section class="pair" id="vision">
+      <div>
+        <p class="label">01 / Computer vision</p>
+        <h2>Where does the shoulder end?</h2>
+      </div>
+      <div>
+        <p>Even a small turn changes where a sleeve should start. I built the software that detects the person and locates individual body parts in the photo.</p>
+        <p>I also worked on how garments sit on the body, adjusting their position and angle to match the shopper’s pose. Beyond the image itself, I helped design the system, integrate it with the cloud and shorten the wait for a result.</p>
+      </div>
+    </section>
+    <section class="pair" id="les">
+      <div>
+        <p class="label">02 / Recommendations</p>
+        <h2>LAYER Expert System</h2>
+        <p>Which pieces should a shopper see first? I built the LAYER Expert System (LES), the machine learning software that recommends clothing from the collection.</p>
+      </div>
+      <figure class="closet">
+        <svg viewBox="0 0 420 218" role="img" aria-label="Illustration of three garments moving through a ranked selection">
+          <defs>
+            <linearGradient id="cloth" x2="1" y2="1"><stop stop-color="var(--accent)" stop-opacity=".55"/><stop offset="1" stop-color="var(--metal)" stop-opacity=".14"/></linearGradient>
+          </defs>
+          <path d="M8 110H412" stroke="var(--line)" stroke-dasharray="2 5"/>
+          {['T-shirt','Jacket','Trousers'].map((_,i)=><g data-slot={i} class="piece">
+            <g stroke="currentColor" stroke-linejoin="round" fill="url(#cloth)" stroke-width="1.4">
+              {i===0 && <><path d="M-16-51Q0-35 16-51L40-41 56-10 34 1 29-9V52H-29V-9L-34 1-56-10-40-41Z"/><path d="M-17-51Q0-24 17-51M-29 45H29M-33-38L-29-9M33-38L29-9" fill="none"/></>}
+              {i===1 && <><path d="M-16-55H16L20-47 39-39 52 39 38 43 29-6 30 52H-30L-29-6-38 43-52 39-39-39-20-47Z"/><path d="M0-40V52M-16-55L0-40 16-55M-23 24L-10 13M23 24L10 13M-29 45H29M-20-47L-14-30 0-40 14-30 20-47" fill="none"/></>}
+              {i===2 && <><path d="M-28-62H28L34 62H7L0-21-7 62H-34Z"/><path d="M-28-54H28M-28-32L-13-52M28-32L13-52M0-54V-28M-33 56H-7M33 56H7" fill="none"/></>}
+            </g>
+          </g>)}
+        </svg>
+        <figcaption><button type="button" id="rank">Change example ↻</button><span id="pick" aria-live="polite">First pick · T-shirt</span></figcaption>
+        <p class="caption">Illustrative ranking with sample clothes</p>
+      </figure>
+    </section>
+    <section class="pair" id="pilot">
+      <div>
+        <p class="label">03 / Express Avenue, Chennai · 24 Oct 2026</p>
+        <h2>Max URB_N</h2>
+        <p>At the UN-MUTE pop-up, shoppers stepped up to LAYER, posed for the camera and tried pieces from the collection on screen.</p>
+        <p>Mirai reported these results for the one-day pilot.</p>
+        <dl>
+          <div><dt>Shoppers</dt><dd>86</dd></div>
+          <div><dt>Try-on rate</dt><dd>90%</dd></div>
+          <div><dt>Sessions per hour</dt><dd>17</dd></div>
+        </dl>
+        <a class="text-link" href="https://miraiinnovations.tech/#drops">Mirai’s pilot report ↗</a>
+      </div>
+      <figure>
+        <img src={local('art/layer-pilot.webp')} alt="Illuminated LAYER station beside a rack of clothes at the Max URB_N pop-up" width="960" height="924" loading="lazy"/>
+        <figcaption class="caption">Pilot photograph by Mirai Innovations</figcaption>
+      </figure>
+    </section>
+    <a class="text-link" href={local('#experience')}>← Back to Experience</a>
+  </article>
+</Site>
+<script>import '../../scripts/layer'</script>
+<style>
+  .layer {padding-block:1.75rem 5rem}
+  nav,.switch,figcaption,dl {display:flex;align-items:center;gap:1rem}
+  nav {font:.86rem var(--mono);border-bottom:1px solid var(--line);padding-bottom:.75rem}
+  nav a {display:flex;align-items:center;min-height:44px;text-decoration:none}
+  nav a:first-child {margin-right:auto}
+  nav a:hover,.label,#pick {color:var(--accent)}
+  header,.pair {display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:0 7%;padding-block:clamp(3rem,6vw,6rem)}
+  .title {align-self:end}
+  .stage {grid-area:1/2/3/3;background:radial-gradient(ellipse closest-side,var(--wash),transparent)}
+  .controls {align-self:start;margin-top:1.5rem}
+  canvas,img,svg {display:block;width:100%;height:auto}
+  figure,dl,dd {margin:0}
+  .label,.caption,figcaption,dt {font:.8rem/1.5 var(--mono)}
+  h1,h2 {font-weight:550;letter-spacing:-.07em;line-height:1;margin:1rem 0;text-wrap:balance}
+  h1 {font-size:clamp(5rem,10vw,10rem)}
+  h2 {font-size:clamp(2.5rem,4.65vw,4.6rem)}
+  p:not(.label,.caption){font-size:clamp(1rem,1.35vw,1.19rem);line-height:1.65;color:var(--muted);max-width:52ch}
+  p.intro:not(.label,.caption){font-size:clamp(1.3rem,2vw,2rem);color:var(--ink);line-height:1.3;letter-spacing:-.035em}
+  p+p,.caption {margin-top:1rem}
+  .caption {color:var(--muted)}
+  .pair {border-top:1px solid var(--line)}
+  button {border:1px solid var(--line);background:none;border-radius:2rem;min-height:44px;padding:.4rem .95rem;font-size:.9rem;color:var(--ink);cursor:pointer}
+  button:hover {border-color:var(--accent)}
+  button[aria-pressed=true] {background:var(--accent);color:var(--on-accent)}
+  .switch {gap:.45rem;flex-wrap:wrap}
+  .closet {background:linear-gradient(145deg,var(--panel),var(--frame));border:1px solid var(--line);padding:1.2rem;border-radius:1rem}
+  .closet figcaption {justify-content:space-between;flex-wrap:wrap}
+  .piece {transform:translate(210px,105px);color:var(--accent)}
+  .piece[data-slot="1"] {transform:translate(65px,105px) scale(.72)}
+  .piece[data-slot="2"] {transform:translate(355px,105px) scale(.72)}
+  .piece:not([data-slot="0"]) {opacity:.55;color:var(--ink)}
+  @media(prefers-reduced-motion:no-preference){:global(html:not([data-motion=off])) .piece {transition:transform .55s cubic-bezier(.25,.8,.2,1),opacity .4s,color .4s}}
+  dl {margin-block:2rem;justify-content:space-between;align-items:start}
+  dl div {display:flex;flex-direction:column-reverse}
+  dd {font-size:clamp(2rem,3.6vw,4rem);line-height:1.2;letter-spacing:-.06em}
+  dt {color:var(--muted)}
+  @media(max-width:850px){
+    header,.pair {grid-template-columns:100%;gap:1.3rem;padding-block:2.6rem}
+    .stage {grid-area:auto;width:min(100%,23rem);margin:auto}
+    .controls {margin:0}
+    h1 {font-size:clamp(4rem,22vw,8rem)}
+    nav,dt,.caption,.label {font-size:.72rem}
+    nav {gap:.7rem}
+    .switch button {font-size:.8rem;padding-inline:.5rem;flex:1 0 auto}
+    .closet {padding:.8rem}
+    .closet figcaption {gap:.6rem;font-size:.73rem}
+    .closet button {font-size:.8rem;padding-inline:.6rem}
+    dl {gap:.6rem}
+  }
+</style>
