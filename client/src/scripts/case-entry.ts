@@ -14,6 +14,15 @@ function capture(transition: ViewTransition | null, other?: string | null) {
   if (!other) return
 
   const path = new URL(other).pathname
+  // Capture the whole frame for Genesis. The home field occupies the
+  // viewport, while the robot lives in a much smaller canvas.
+  if (/\/work\/robotics\/?$/.test(path) || document.querySelector('#humanoid')) {
+    root.setAttribute('data-genesis-transition', '')
+    const release = () => root.removeAttribute('data-genesis-transition')
+    clear = release
+    transition.finished.then(release, release)
+    return
+  }
   const slug = path.match(/\/work\/([^/]+)\/?$/)?.[1]
   const row = Array.from(
     document.querySelectorAll<HTMLElement>('[data-project-id]'),

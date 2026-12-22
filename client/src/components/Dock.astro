@@ -1,4 +1,5 @@
 ---
+import HomeIcon from './HomeIcon.astro'
 import Commands from './Commands.astro'
 import { local } from '../lib/site'
 
@@ -17,7 +18,7 @@ const items = [
 <Commands />
 <header class="masthead" data-home={home ? 'true' : undefined} data-docked={home ? 'true' : undefined}>
   <div class="shell mast-inner">
-    <a class="brand" href={local()} aria-label="Divij Jhunjhunwala, home">DJ</a>
+    <a class="brand" href={local()} aria-label="Home" title="Home"><HomeIcon /></a>
     <nav aria-label="Main navigation">
       {items.map(([label, dest, id]) => (
         <a href={local(dest)} class={'nav-' + id} data-section={id}
@@ -75,7 +76,8 @@ const items = [
     border-bottom:1px solid var(--line); border-radius:5px;
   }
   [data-docked] nav { justify-content:center; gap:1.5rem; }
-  [data-docked] .brand { font-size:1.36rem; }
+  .brand { justify-content:center; min-width:34px; }
+  .brand:hover, .brand:focus-visible { color:var(--accent); }
   [data-docked] .progress { inset-inline:1.6rem; }
   [data-docked][data-down] .mast-inner:not(:hover,:focus-within) { transform:scale(.97); }
   @media (min-width:781px) and (max-width:960px) {

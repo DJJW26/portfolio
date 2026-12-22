@@ -11,6 +11,10 @@ let mode = 0,
   frame = 0,
   last = 0,
   clock = 0
+// Only assemble from loose particles on a fresh external landing.
+const internal = document.referrer.startsWith(location.origin + '/')
+const traversal = (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.type === 'back_forward'
+if (internal || traversal) clock = 1.2
 let aim = 0,
   turn = 0,
   lift = 0,

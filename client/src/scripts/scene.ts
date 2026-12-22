@@ -574,6 +574,19 @@ export function mount(stage: HTMLElement) {
     frame = 0,
     previous = 0,
     clock = 0
+  // A history traversal can reconstruct the document instead of restoring
+  // it from the back/forward cache. Resume the last rendered phase then.
+  const phaseKey = 'portfolio-phase:' + location.pathname
+  try {
+    const entry = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined
+    if (entry?.type === 'back_forward') {
+      const phase = Number(sessionStorage.getItem(phaseKey))
+      if (Number.isFinite(phase) && phase > 0) clock = phase
+    }
+  } catch {}
+  window.addEventListener('pagehide', () => {
+    try { sessionStorage.setItem(phaseKey, String(clock)) } catch {}
+  })
   let quality = 1,
     slow = 0,
     glow = 1

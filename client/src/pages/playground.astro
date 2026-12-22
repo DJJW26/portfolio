@@ -1,4 +1,5 @@
 ---
+import HomeIcon from '../components/HomeIcon.astro'
 import '@fontsource-variable/geist/wght.css'
 import '@fontsource/ibm-plex-mono/latin-400.css'
 import '../styles/site.css'
@@ -36,8 +37,7 @@ const settings = [
     <main>
       <header>
         <a href={local()} title="Back to portfolio" aria-label="Back to portfolio">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3m8-8-8 8 8 8"/></svg>
-          <span class="brand">DJ</span>
+          <HomeIcon />
         </a>
         <h1>Playground</h1>
         <button id="wallpaper" aria-label="Create wallpaper" aria-haspopup="dialog" title="Create wallpaper">
@@ -163,7 +163,7 @@ const settings = [
   header, a, .formation, .tools, button { display:flex; align-items:center; }
   header { position:absolute; inset:var(--pad) calc(var(--pad) + 50px) auto var(--pad); gap:6px; pointer-events:none; }
   a,button { pointer-events:auto; }
-  a { gap:12px; text-decoration:none; height:44px; padding-inline:6px; }
+  a { min-width:40px; justify-content:center; text-decoration:none; height:44px; padding-inline:6px; }
   h1 { font-size:16px; font-weight:500; letter-spacing:-.035em; margin-right:auto; }
   svg { fill:none; stroke:currentColor; stroke-width:1.65; stroke-linecap:round; stroke-linejoin:round; width:20px; height:20px; }
   button { justify-content:center; cursor:pointer; background:none; border:0; border-radius:100px; color:inherit; min-width:44px; min-height:44px; padding:0; }

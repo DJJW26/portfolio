@@ -60,3 +60,17 @@ html[data-motion="off"]::view-transition-group(*),
 html[data-motion="off"]::view-transition-image-pair(*),
 html[data-motion="off"]::view-transition-old(*),
 html[data-motion="off"]::view-transition-new(*) { animation: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-genesis-transition] :is(canvas[data-field], [data-project-title], [data-project-image], .project .form) {
+    view-transition-name: none !important;
+  }
+  html[data-genesis-transition]:not([data-motion=off])::view-transition-old(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  html[data-genesis-transition]:not([data-motion=off])::view-transition-new(root) {
+    animation: page-in .48s cubic-bezier(.4,0,.2,1) both;
+    mix-blend-mode: normal;
+  }
+}
