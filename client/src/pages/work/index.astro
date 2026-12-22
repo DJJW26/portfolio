@@ -1,7 +1,7 @@
 ---
 import Site from '../../layouts/Site.astro'
 import ProjectRow from '../../components/ProjectRow.astro'
-import { publishedProjects } from '../../lib/site'
+import { local, publishedProjects } from '../../lib/site'
 const projects = await publishedProjects()
 ---
 <Site title="Work · Divij Jhunjhunwala" description="Divij Jhunjhunwala’s developer tools, simulations and apps">
@@ -9,6 +9,19 @@ const projects = await publishedProjects()
     <h1>Work</h1>
   </header>
   <section class="shell work-archive" aria-label="Projects">
-    {projects.map((project, index) => <ProjectRow project={project} heading="h2" flip={index % 2 === 1} />)}
+    {projects.slice(0,3).map((project, index) => <ProjectRow project={project} heading="h2" flip={index % 2 === 1} />)}
+    <article class="project flip">
+      <a class="project-art" href={local('work/robotics/')} tabindex="-1" aria-label="Explore Team Genesis">
+        <img src={local('art/team-rkp.webp')} alt="Team Genesis gathered around RKP" width="1100" height="825" style="object-position:center 16%" loading="lazy" />
+      </a>
+      <div class="project-copy">
+        <p class="eyebrow">Robotics · VIT Chennai</p>
+        <h2 class="project-title"><a href={local('work/robotics/')}>Team Genesis</a></h2>
+        <p class="summary">How I helped a miniature humanoid walk, a service robot recognise people and a line follower navigate a maze.</p>
+        <ul class="stack"><li>RKP</li><li>KP-17</li><li>Genesis LFR</li></ul>
+        <a class="text-link" href={local('work/robotics/')}>Explore the three robots</a>
+      </div>
+    </article>
+    {projects.slice(3).map((project, index) => <ProjectRow project={project} heading="h2" flip={index % 2 === 1} />)}
   </section>
 </Site>

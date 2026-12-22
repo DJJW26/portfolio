@@ -23,7 +23,14 @@ assert.equal([...home.matchAll(/data-pose="/g)].length, 6)
 assert.match(home, /id="experience"/)
 assert.match(home, /Mirai Innovations/)
 assert.match(home, /Team Genesis/)
-assert.match(home, /Techfest 2026/)
+assert.match(home, /Meshmerize/)
+assert.doesNotMatch(home, /(?:qualified|finals|qualifiers).*?Techfest/i)
+const robotics = read('work/robotics/index.html')
+for (const id of ['rkp','kp17','lfr']) {
+  assert.ok(home.includes(base+'work/robotics/#'+id))
+  assert.ok(robotics.includes('id="'+id+'"'))
+}
+assert.ok(read('sitemap.xml').includes(base+'work/robotics/'))
 assert.match(home, /id="about"/)
 assert.match(home, /id="contact"/)
 assert.ok(home.includes(base + 'Divij-Jhunjhunwala-Resume.pdf'))
@@ -36,6 +43,7 @@ const projects = [
   'cloudsim',
   'speech-evaluation',
   'parking-lot',
+  'robotics',
 ]
 for (const slug of projects) {
   const href = base + 'work/' + slug + '/'
