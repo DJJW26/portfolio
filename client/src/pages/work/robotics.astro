@@ -1,4 +1,5 @@
 ---
+import GenesisStudy from '../../components/GenesisStudy.astro'
 import Site from '../../layouts/Site.astro'
 import { local, name } from '../../lib/site'
 const modes = [
@@ -63,6 +64,7 @@ const modes = [
       <div>
         <p class="label">02 / KP-17</p>
         <h2>One step at a time</h2>
+        <GenesisStudy robot="kp17" />
         <p>KP-17 is a miniature humanoid that walks on two legs. I programmed the joint movements that let it walk and worked on making its gait look more human. I also helped with the mechanical design.</p>
         <p class="try">Move the slider to see how the two legs take turns supporting the body through a stride.</p>
         <a href="https://github.com/TeamGenesisVITC/kp-17" class="text-link">Servo controls on GitHub</a>
@@ -87,6 +89,7 @@ const modes = [
       <div>
         <p class="label">03 / Genesis LFR</p>
         <h2>Following the line</h2>
+        <GenesisStudy robot="lfr" />
         <p>As project manager, I lead all software development for our line follower. I also helped with the electrical system. We took the robot to IIT Bombay’s Techfest 2026 to participate in Meshmerize.</p>
         <p>The robot reads a row of 16 infrared sensors. When the line moves away from the centre of the array, the software adjusts the relative speeds of the two wheels to steer back towards it.</p>
         <a href="https://github.com/TeamGenesisVITC/Line-Following-Robot" class="text-link">Control software on GitHub</a>

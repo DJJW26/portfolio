@@ -1,0 +1,92 @@
+---
+interface Props { robot: 'kp17' | 'lfr' }
+const { robot } = Astro.props
+const biped = robot === 'kp17'
+---
+<figure>
+  <svg viewBox="0 0 480 300" role="img" aria-label={biped ? "Front view of KP-17 showing the servo brackets and flat feet" : "Two line followers with different sensor mounts on a white taped maze"}>
+    <defs>
+      <pattern id={robot+'-grid'} width="15" height="15" patternUnits="userSpaceOnUse">
+        <path d="M0 15V0H15" fill="none" stroke="var(--metal)" opacity=".23"/>
+      </pattern>
+      <linearGradient id={robot+'-alloy'} x2=".85" y2=".4">
+        <stop stop-color="var(--metal)" stop-opacity=".55"/>
+        <stop offset=".45" stop-color="var(--panel)"/>
+        <stop offset="1" stop-color="var(--metal)" stop-opacity=".25"/>
+      </linearGradient>
+    </defs>
+    <rect width="480" height="300" fill={'url(#'+robot+'-grid)'}/>
+    {biped ? <>
+      <defs>
+        <g id="servo">
+          <rect x="-14" y="-14" width="28" height="38" rx="2" fill="var(--frame)"/>
+          <rect x="-11" y="-12" width="22" height="32" rx="2" fill="url(#kp17-alloy)"/>
+          <circle r="8" stroke="var(--accent)" fill="var(--frame)"/>
+          <circle r="3" fill="var(--accent)"/>
+          <path d="M-8 15h2m12 0h2M-9 -9h2m14 0h2" stroke-width="2"/>
+        </g>
+      </defs>
+      <g stroke="var(--metal)" stroke-dasharray="3 5" opacity=".65">
+        <path d="M240 0V300M55 75H425M58 184H420M58 270H420"/>
+      </g>
+      <g stroke="var(--ink)" fill="url(#kp17-alloy)" stroke-linejoin="round" stroke-width=".95">
+        <path d="M230 25h20v23h-20zM237 48v7h6v-7M203 55h74v36h-74zM215 93h50v16h-50z"/>
+        <rect x="233" y="55" width="14" height="37" rx="2"/>
+        <path d="M240 28v18M236 71h8m-4 -4v8" stroke="var(--accent)"/>
+        {[1,-1].map(dir=><g transform={'translate(240 0) scale('+dir+' 1)'}>
+          <rect x="10" y="56" width="22" height="30" rx="2"/>
+          <path d="M38 56h8l23 31-12 10-19-25Z"/>
+          <g transform="translate(57 76) rotate(-21)">
+            <use href="#servo" transform="scale(.74)"/>
+            <path d="M-6 17h12l6 41-17 3Z"/>
+            <g transform="translate(4 54) rotate(13)">
+              <use href="#servo" transform="scale(.75)"/>
+              <path d="M0 16v22" stroke-width="4" stroke-linecap="round"/>
+            </g>
+          </g>
+          <g transform="translate(25 120) rotate(-5)">
+            <use href="#servo" transform="rotate(90) scale(.86)"/>
+            <path d="M-12 10h25v42h-25z"/>
+            <use href="#servo" transform="translate(0 34)"/>
+            <use href="#servo" transform="translate(0 65) rotate(180)"/>
+            <path d="M-16 67h5v15h24V67h4v21h-33z"/>
+            <use href="#servo" transform="translate(0 99)"/>
+            <use href="#servo" transform="translate(0 130) rotate(90) scale(.83)"/>
+            <path d="M-13 136h26l14 12h-52zM-25 148v3h52v-3"/>
+          </g>
+        </g>)}
+      </g>
+      <path d="M184 76H121L96 51H24M272 184H365l21-21h70M205 251H107l-18-18H24" class="guide"/>
+      <g><text x="24" y="44">Shoulder</text><text x="456" y="156" text-anchor="end">Knee</text><text x="24" y="226">Ankle</text></g>
+    </> : <>
+      <path d="M-5 33H94V0M94 33v48H0M145 0v81H94M0 127h145M199 0v127H145V300M199 48h163V0M278 48v43h84V48M419 0v127H246M313 127v61H74v68H0M198 188v70h112M198 258v42M367 188h52v112M0 188h28" fill="none" stroke="var(--ink)" stroke-width="7" opacity=".7"/>
+      {[true,false].map(long=><g transform={long?'translate(147 264) rotate(-6)':'translate(314 127) rotate(94) scale(.92)'}>
+        <g stroke="var(--ink)" stroke-width="1.2" fill="var(--frame)">
+          <path d="M-22 17l-4-18 16-28h20L26-1l-4 18Z" fill="var(--panel)"/>
+          {[-1,1].map(side=><g transform={'scale('+side+' 1)'}>
+            <rect x="22" y="-10" width="11" height="24" rx="3"/>
+            <path d="M24-6h7m-7 4h7m-7 4h7m-7 4h7m-7 4h7" opacity=".6"/>
+            <path d={long?'M7 -19V-63':'M7 -19V-32'} stroke-width="4"/>
+          </g>)}
+          <g transform={long?'translate(0 -61)':'translate(0 -30)'}>
+            <rect x="-24" y="-4" width="48" height="8" rx="2"/>
+            <path d="M-22 0h44" stroke="var(--accent)" stroke-dasharray="2 1" stroke-width="3"/>
+          </g>
+          <rect x="-16" y="-17" width="32" height="31" rx="3" fill="url(#lfr-alloy)"/>
+          <path d="M-6-9H6V5H-6ZM-12-12v22M12-11V9M-6 9H6"/>
+          <path d={long?'M0 -60C-12 -20 29 -19 10 4':'M0 -29C-25 -21 22 24 8 -6'} fill="none" stroke="var(--accent)" stroke-width="2"/>
+          <circle cx="-11" cy="7" r="3" fill="var(--accent)"/>
+        </g>
+      </g>)}
+    </>}
+  </svg>
+  <figcaption>{biped?'KP-17 · Front view':'Two line followers on the test course'} <span>Illustration</span></figcaption>
+</figure>
+<style>
+  figure {margin:1.5rem 0;max-width:34rem}
+  svg {display:block;width:100%;background:radial-gradient(ellipse at center,var(--panel),var(--frame));border-radius:.6rem}
+  .guide {stroke:var(--accent);stroke-width:1;fill:none}
+  text {font:14px var(--mono);fill:var(--accent)}
+  figcaption {display:flex;justify-content:space-between;gap:.6rem;margin-top:.55rem;color:var(--muted);font:.75rem/1.5 var(--mono)}
+  span {color:var(--accent)}
+</style>
