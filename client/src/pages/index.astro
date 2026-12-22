@@ -1,5 +1,6 @@
 ---
 import Form from "../components/Form.astro"
+import Outside from '../components/Outside.astro'
 import Journey from '../components/Journey.astro'
 import Site from '../layouts/Site.astro'
 import ProjectRow from '../components/ProjectRow.astro'
@@ -86,6 +87,7 @@ const projects = (await publishedProjects()).filter(({ data }) => data.featured)
         <p class="about-detail">I wrote flakefinder to keep a record of those failures. At <a href={local('work/robotics/')}>Team Genesis</a>, I worked on a different question. At what point does a machine become human?</p>
       </div>
       <Journey />
+      <Outside />
     </div>
   </section>
 </Site>

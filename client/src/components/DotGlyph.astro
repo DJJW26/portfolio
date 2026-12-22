@@ -1,0 +1,48 @@
+---
+interface Props { icon: string[] }
+const { icon } = Astro.props
+const size = Math.max(15, icon[0].length + 2)
+// Group the dots into moving strands so each glyph needs only eight SVG paths.
+function strands(icon: string[]) {
+  const groups = Array<string>(8).fill('')
+  icon.forEach((row, y) => {
+    Array.from(row).forEach((dot, x) => {
+      if (dot === '#') groups[(x * 3 + y * 5) % groups.length] += `M${x + 1} ${y + (size - icon.length) / 2}h.01`
+    })
+  })
+  return groups
+}
+---
+<svg data-glyph viewBox={`0 0 ${size} ${size}`} stroke-width=".78" stroke-linecap="round" aria-hidden="true">
+  {strands(icon).map(d => <path d={d} />)}
+</svg>
+<style>
+  svg { width: var(--glyph); overflow: visible; pointer-events: none; }
+  path { stroke: var(--accent); }
+  path:nth-child(3n) { stroke: var(--metal); }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html[data-motion=auto]) svg[data-arrived] path {
+      animation: assemble .72s cubic-bezier(.18,.75,.24,1) var(--wait, 0s) backwards;
+      transform-origin: center;
+    }
+    path:nth-child(4n + 1) { --x: -7px; --y: 6px; }
+    path:nth-child(4n + 2) { --x: 6px; --y: -5px; }
+    path:nth-child(4n + 3) { --x: -2px; --y: -9px; }
+    path:nth-child(4n) { --x: 4px; --y: 10px; }
+    path:nth-child(n + 5) { --wait: .12s; }
+    @keyframes assemble {
+      from { transform: translate(var(--x), var(--y)) rotate(55deg); opacity: .12; }
+    }
+  }
+</style>
+
+<script>
+  if ('IntersectionObserver' in window) {
+    const arrivals = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        entry.target.toggleAttribute('data-arrived', entry.isIntersecting)
+      }
+    }, { rootMargin: '-72px 0px', threshold: .5 })
+    document.querySelectorAll('svg[data-glyph]').forEach(icon => arrivals.observe(icon))
+  }
+</script>

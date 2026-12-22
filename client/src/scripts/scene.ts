@@ -41,24 +41,33 @@ void main(){
   float k=rand(float(id)), n=rand(lane);
   // The final wave drifts out into a sparse, low-cost star field.
   vec2 star=vec2(rand(k*91.),rand(k*173.))-.5;
-  float gather=0.;
+  vec4 starTint=vec4(0.);
+  float starSize=0.;
   if(finale>0.){
     star+=vec2(.013*sin(clock*.21+n*36.),.018*cos(clock*.17+k*41.));
     star*=1.62;
-    // Form two loose arcs just above and below the address. Leave the
-    // centre clear and keep part of the sky stationary for depth.
-    float angle=k*6.283185+clock*.21;
-    vec2 halo=contact.xy+vec2((contact.z+.032)*cos(angle),.047*sin(angle));
-    halo+=.017*(n-.5)*vec2(cos(angle),sin(angle));
-    gather=smoothstep(0.,.94,contact.w)*smoothstep(.33,.78,n);
-    star=mix(star,halo,gather);
+    // Use the same sparse subset while scrolling and at rest. Keep the
+    // orbital radius proportional to the type even on portrait screens.
+    float gather=0.;
+    if(id%5==0 && contact.w>0.){
+      float angle=k*6.283185+clock*.12;
+      vec2 radius=vec2(contact.z+.031,max(.028,contact.z*.182));
+      vec2 halo=contact.xy+(radius+.023*(n-.5))*vec2(cos(angle),sin(angle));
+      gather=smoothstep(0.,1.,contact.w);
+      star=mix(star,halo,gather);
+    }
     star+=normalize(star-contact.xy+vec2(.0001))*ripple*.085;
+    float shine=rand(k*411.);
+    float flicker=.7+.29*sin(clock*.8+100.*k);
+    vec3 hue=mix(accent,light,n);
+    vec3 mist=mix(hue,vec3(dot(hue,vec3(.21,.72,.07))),.34);
+    starTint=vec4(mix(hue,mist,gather),mix((.22+.48*shine)*flicker,.22+.21*shine,gather));
+    starSize=clamp(pixels/660.,.58,1.45)*mix(1.45+3.6*pow(shine,7.),1.65+1.55*shine,gather);
   }
   if(finale==1.){
-    float shine=rand(k*411.);
     gl_Position=vec4(star,0.,1.);
-    gl_PointSize=clamp(pixels/660.,.58,1.45)*(1.45+3.6*pow(shine,7.)+gather*(1.4+1.15*shine));
-    tint=vec4(mix(accent,light,n),(.22+.48*shine)*(.7+.29*sin(clock*.8+100.*k))+.44*gather);
+    gl_PointSize=starSize;
+    tint=starTint;
     return;
   }
   float f=fract(phase);
@@ -278,12 +287,10 @@ void main(){
     if(pass==1){
       float lift=smoothstep(0.,1.,finale);
       pos=mix(pos,star*(.71+margin),lift);
-      float shine=rand(k*411.);
-      // Only the stars retained by the final indexed pass remain bright.
       bool stays=id%13==0 && id/13<retained;
-      alpha=mix(alpha,stays?(.22+.48*shine)*(.7+.29*sin(clock*.8+100.*k))+.44*gather:0.,lift);
-      gl_PointSize=mix(gl_PointSize,clamp(pixels/660.,.58,1.45)*(1.45+3.6*pow(shine,7.)+gather*(1.4+1.15*shine)),lift);
-      c=mix(c,mix(accent,light,n),lift);
+      alpha=mix(alpha,stays?starTint.a:0.,lift);
+      gl_PointSize=mix(gl_PointSize,starSize,lift);
+      c=mix(c,starTint.rgb,lift);
     } else alpha*=1.-smoothstep(.0,.32,finale);
   }
   tint=vec4(c,clamp(alpha,0.,1.));
@@ -532,7 +539,8 @@ export function mount(stage: HTMLElement) {
   )
   let focus = 0,
     track = 0,
-    attraction = 0
+    attraction = 0,
+    previousTarget = 0
   let touched = -1
   let link = { x: 0, y: 0, half: 0 }
   window.addEventListener(
@@ -642,13 +650,22 @@ export function mount(stage: HTMLElement) {
     frame = 0
     const dt = now - previous
     const s = scrollY
+    // A stationary cursor still needs smooth frames while the orbit settles.
+    const near = link.y - s < innerHeight + 120 &&
+      address.matches(coarse.matches ? ':focus-within' : ':hover,:focus-within')
+    const orbitTarget = near ? 1 : coarse.matches ? 0.6 : 0
+    const orbitMoving = atEnd && (attraction !== orbitTarget || now - pulseAt < 750)
+    const restInterval = atEnd
+      ? (attraction > 0 ? 31 : 65)
+      : (mode === 'auto' && quality < 0.64 ? 45 : 31)
     // Preserve native scroll cadence, but avoid burning 120 frames per
     // second on a slowly moving sculpture when the reader has stopped.
     if (
       !dirty &&
+      !orbitMoving &&
       !gesture.busy &&
       s === lastScroll &&
-      dt < (atEnd ? 65 : mode === 'auto' && quality < 0.64 ? 45 : 31) &&
+      dt < restInterval &&
       Math.abs(px - gx) + Math.abs(py - gy) < 0.01
     ) {
       request()
@@ -798,11 +815,12 @@ export function mount(stage: HTMLElement) {
     gl.uniform1f(u.margin, margin)
     const base = 1.42 * size
     const side = base + 2 * margin * size
-    const near =
-      fade > 0.1 &&
-      address.matches(coarse.matches ? ':focus-within' : ':hover,:focus-within')
-    const target = near ? 1 : coarse.matches && fade > 0.9 ? 0.6 : 0
-    attraction = mix(attraction, target, 1 - Math.exp(-dt / 360))
+    const target = fade > (near ? 0.1 : 0.9) ? orbitTarget : 0
+    // The first frame after a change must not include the preceding idle time.
+    const elapsed = Math.min(dt, target === previousTarget ? 70 : 16)
+    previousTarget = target
+    attraction = mix(attraction, target, 1 - Math.exp(-elapsed / 175))
+    if (Math.abs(attraction - target) < 0.004) attraction = target
     gl.uniform4f(
       u.contact,
       ((link.x - x) * 2) / side,
@@ -863,7 +881,7 @@ export function mount(stage: HTMLElement) {
     gl.disableVertexAttribArray(2)
     const fraction = Math.max(0.26, density * quality)
     // Carry the same ordered set of stars into the final inexpensive pass.
-    const starCount = Math.floor(sparks.length * fraction)
+    const starCount = Math.floor(sparks.length * fraction * .76)
     gl.uniform1i(u.retained, starCount)
     if (canvas.hidden) {
       document.documentElement.dataset.fieldReady = ''
