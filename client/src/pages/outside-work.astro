@@ -26,8 +26,7 @@ const instruments = [
       <h1>Outside work</h1>
       <nav aria-label="Outside work">
         <a href="#music">Music</a>
-        <a href="#tennis">Lawn tennis</a>
-        <a href="#skating">Roller skating</a>
+        <a href="#sports">Sports</a>
         <a href="#cube">Rubik’s Cube</a>
       </nav>
     </header>
@@ -47,8 +46,11 @@ const instruments = [
         </section>
       ))}
     </section>
-    <Tennis title="Lawn tennis" copy="I play lawn tennis. Try a game of singles against the computer." />
-    <Skating />
+    <section id="sports" aria-labelledby="sports-title">
+      <h2 id="sports-title">Sports</h2>
+      <Tennis title="Lawn tennis" copy="I play lawn tennis. Try a game of singles against the computer." />
+      <Skating />
+    </section>
     <Cube title="I also like to solve puzzles for fun." copy="My personal best is 9 seconds." />
     <a class="return" href={local('#personal')}>← Back to portfolio</a>
   </article>
@@ -65,8 +67,8 @@ const instruments = [
   a:hover, a:focus-visible { color: var(--accent); text-decoration: underline; }
   .return { color: var(--accent); margin-top: 1.5rem; }
   h1 { font-size: clamp(2.85rem, 7.5vw, 6.75rem); font-weight: 550; line-height: 1; letter-spacing: -.075em; }
-  #music { border-top: 1px solid var(--line); }
-  #music-title { margin-top: 2rem; font-size: clamp(2.2rem,4.75vw,4.35rem); font-weight: 540; letter-spacing: -.065em; line-height: 1.05; }
+  #music, #sports { border-top: 1px solid var(--line); }
+  #music-title, #sports-title { margin-top: 2rem; font-size: clamp(2.2rem,4.75vw,4.35rem); font-weight: 540; letter-spacing: -.065em; line-height: 1.05; }
   #music > section {
     display: grid; grid-template-columns: minmax(0, 36fr) minmax(0, 64fr);
     align-items: center; gap: 4vw; padding-block: clamp(2rem, 3vw, 3rem);

@@ -4,7 +4,7 @@ const {title, copy} = Astro.props
 ---
 <section id="tennis" aria-labelledby="tennis-title">
   <div class="intro">
-    <h2 id="tennis-title">{title}</h2>
+    <h3 id="tennis-title">{title}</h3>
     <p>{copy}</p>
   </div>
   <div class="game">
@@ -28,11 +28,11 @@ const {title, copy} = Astro.props
 </section>
 <script>import '../scripts/tennis'</script>
 <style>
-  #tennis { display:grid; grid-template-columns:minmax(0,64fr) minmax(0,36fr); grid-template-rows:auto auto; gap:1.2rem 4vw; align-items:end; border-top:1px solid var(--line); padding-block:clamp(2rem,3vw,3rem); }
+  #tennis { display:grid; grid-template-columns:minmax(0,64fr) minmax(0,36fr); grid-template-rows:auto auto; gap:1.2rem 4vw; align-items:end; padding-block:clamp(2rem,3vw,3rem); }
   .intro,.controls { grid-column:2; }
   .controls { grid-row:2; align-self:start; }
   .game { grid-column:1; grid-row:1/3; align-self:center; width:min(100%,710px); margin:auto; }
-  h2 { margin-bottom:1rem; font-size:clamp(2.2rem,4.5vw,4.2rem); font-weight:540; letter-spacing:-.065em; line-height:1.05; }
+  h3 { margin-bottom:1rem; font-size:clamp(1.85rem,3.5vw,3rem); font-weight:540; letter-spacing:-.065em; line-height:1.05; }
   p { color:var(--muted); text-wrap:pretty; }
   .intro p { max-width:34ch; font-size:clamp(1rem,1.5vw,1.27rem); }
   .score,.actions,.score span {display:flex; align-items:center; gap:.75rem}
