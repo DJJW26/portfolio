@@ -4,6 +4,7 @@ import { local, name } from '../lib/site'
 import InterestArt from '../components/InterestArt.astro'
 import Piano from '../components/Piano.astro'
 import Guitar from '../components/Guitar.astro'
+import Tennis from '../components/Tennis.astro'
 import Cube from '../components/Cube.astro'
 import Monitor from '../components/InstrumentMonitor.astro'
 
@@ -17,12 +18,16 @@ const interests = [
     copy: 'I can play the same tune with my right hand and change its whole mood with a few notes in my left.',
   },
   {
+    id: 'tennis', title: 'Lawn tennis',
+    copy: 'I also play lawn tennis. Try a game of singles against the computer.',
+  },
+  {
     id: 'cube', title: 'Rubik’s Cube',
     copy: 'I like the moment when a face I’ve just solved falls apart, then comes back together a few turns later.',
   },
 ] as const
 ---
-<Site title={'Outside work · ' + name} description="Play the guitar or piano and try a timed 3D cube solve.">
+<Site title={'Outside work · ' + name} description="Play guitar or piano, solve a 3D cube, or try a game of lawn tennis.">
   <article class="shell leisure">
     <header>
       <h1>Outside work</h1>
@@ -31,7 +36,9 @@ const interests = [
       </nav>
     </header>
     {interests.map(({ id, title, copy }) => id === 'cube' ? (
-      <Cube title={title} copy={copy} />
+      <Cube title="I also like to solve puzzles for fun" copy={copy} />
+    ) : id === 'tennis' ? (
+      <Tennis title={title} copy={copy} />
     ) : (
       <section id={id} aria-labelledby={id + '-title'}>
         <div>
@@ -75,7 +82,7 @@ const interests = [
   @media(max-width: 850px) {
     section { grid-template-columns: 1fr; gap: 1rem; }
     header { flex-direction: column; gap: .7rem; }
-    nav { gap: clamp(1rem, 5vw, 2.3rem); }
+    nav { gap: clamp(.55rem, 3.4vw, 2.3rem); }
     p { max-width: 43ch; }
     h2 { margin-bottom: .7rem; }
   }

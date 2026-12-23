@@ -12,6 +12,10 @@ Divij Jhunjhunwala’s interactive portfolio. One field of particles travels thr
 - **Piano** — Use A S D F G H J K for white keys and W E T Y U for black keys. Play several notes together, slide across the keys, change octaves from C2 through C7, or turn on Sustain.
 - Both volume sliders control the same output. Press Escape or Stop to silence both instruments.
 
+### [Lawn tennis](https://djjw26.github.io/portfolio/outside-work/#tennis)
+
+Play singles against the computer on a grass court. Tap the court or choose Serve. Move the mint racket with your mouse, a drag or the left and right arrows. Returns are automatic. Catch the ball near the edge of your racket to aim wide. Space serves or pauses while the court is focused. You serve every point in this arcade version. Win four points with a two-point lead.
+
 ### [3D cube](https://djjw26.github.io/portfolio/outside-work/#cube)
 
 Drag to inspect the cube, or focus it and use the arrow keys. Select **Turn layers** to swipe a row or column. The center letters identify the faces as the view rotates.

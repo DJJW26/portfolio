@@ -152,6 +152,7 @@ button('twist').onclick = () => mode(true)
 // Capture shared letters before the piano handles them. Prefer an explicitly
 // focused control, then whichever play surface is closest to the viewport center.
 function hasKeyboard() {
+  if (document.activeElement?.closest('#tennis')) return false
   const rect = root.getBoundingClientRect()
   if (rect.top >= innerHeight || rect.bottom <= 0) return false
   const piano = document.querySelector<HTMLElement>('.piano')!

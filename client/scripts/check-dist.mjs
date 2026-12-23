@@ -9,10 +9,11 @@ const base = '/portfolio/'
 const home = read('index.html')
 const archive = read('work/index.html')
 const outside = read('outside-work/index.html')
-for (const id of ['guitar', 'keyboard', 'cube']) {
+for (const id of ['guitar', 'keyboard', 'cube', 'tennis']) {
   assert.ok(home.includes(base + 'outside-work/#' + id))
   assert.equal(outside.split('id="' + id + '"').length, 2)
 }
+assert.ok(outside.includes('data-tennis-court') && outside.includes('data-serve'))
 assert.equal(outside.match(/data-string="/g)?.length, 6)
 assert.equal(outside.match(/data-note="/g)?.length, 13)
 assert.equal(outside.match(/data-chord="/g)?.length, 6)
