@@ -12,6 +12,15 @@ Divij Jhunjhunwala’s interactive portfolio. One field of particles travels thr
 - **Piano** — Use A S D F G H J K for white keys and W E T Y U for black keys. Play several notes together, slide across the keys, change octaves from C2 through C7, or turn on Sustain.
 - Both volume sliders control the same output. Press Escape or Stop to silence both instruments.
 
+### [3D cube](https://djjw26.github.io/portfolio/outside-work/#cube)
+
+Drag to inspect the cube, or focus it and use the arrow keys. Select **Turn layers** to swipe a row or column. The center letters identify the faces as the view rotates.
+
+- **L R U D F B** turn the left, right, up, down, front and back faces. **M E S** turn the middle, equator and standing slices like L, D and F respectively.
+- **Shift + L** turns L′. Shift reverses any move, and the lower row of buttons does the same on touchscreens. Repeat a move for a half turn.
+- **Scramble** generates 20 turns and arms the timer. Looking around takes no time. The first puzzle move starts the clock and a hand solve stops it. Expand **Scramble sequence** to see the moves.
+- **Solve** reverses the recorded moves without counting a timed finish. Start, Pause, Resume and Reset timer give you manual control. Reset timer also cancels automatic timing.
+
 ## Easter eggs
 
 <details>

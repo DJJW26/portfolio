@@ -122,7 +122,7 @@ const letters = ['A', 'W', 'S', 'E', 'D', 'F', 'T', 'G', 'Y', 'H', 'U', 'J', 'K'
   const typingTarget = (target: EventTarget | null) => !!document.querySelector('dialog[open]') || (target instanceof HTMLElement && target.matches('input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="textbox"]'))
   const keyboardHeld = new Map<string, number>()
   document.addEventListener('keydown', event => {
-    if (event.repeat || event.shiftKey || event.ctrlKey || event.metaKey || event.altKey || typingTarget(event.target) || !insideViewport()) return
+    if (event.defaultPrevented || event.repeat || event.shiftKey || event.ctrlKey || event.metaKey || event.altKey || typingTarget(event.target) || !insideViewport()) return
     const note = keyMap[event.key.toLowerCase()]
     if (note === undefined) return
     const key = keys.find(item => Number(item.dataset.note) === note)!

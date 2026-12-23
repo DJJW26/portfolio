@@ -16,6 +16,8 @@ for (const id of ['guitar', 'keyboard', 'cube']) {
 assert.equal(outside.match(/data-string="/g)?.length, 6)
 assert.equal(outside.match(/data-note="/g)?.length, 13)
 assert.equal(outside.match(/data-chord="/g)?.length, 6)
+assert.equal(outside.match(/data-turn="/g)?.length, 18)
+assert.ok(outside.includes('data-scramble') && outside.includes('data-solve') && outside.includes('data-clock'))
 assert.equal(outside.match(/data-monitor="/g)?.length, 2)
 assert.doesNotMatch(home, /data-monitor=|instrument-audio\./)
 assert.match(home, /Divij/)
@@ -113,6 +115,9 @@ for (let i = 0; i < 8; i++) {
   assert.ok(size <= maxKiB * 1024, file + ' exceeds its still-image budget')
 }
 const chunks = new URL('_astro/', dist)
+const cube = readdirSync(chunks).find(file => /^Cube\..*\.js$/.test(file))
+assert.ok(cube && outside.includes(cube) && !home.includes(cube), 'Load cube only on Outside work')
+assert.ok(gzipSync(readFileSync(new URL(cube, chunks))).length < 8 * 1024, 'Cube script exceeds 8 KiB gzipped')
 const deferred = readdirSync(chunks).filter((file) =>
   /^scene\..*\.js$/.test(file),
 )
