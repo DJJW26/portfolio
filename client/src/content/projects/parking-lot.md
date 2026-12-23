@@ -14,16 +14,22 @@ featured: true
 repository: https://github.com/DJJW26/traffic_park
 ---
 
-## Two drivers, one space
+## What if two drivers pick Space 7?
 
-Two drivers can see the same space on their phones before either confirms. I made PostgreSQL enforce the rule that a space can have only one active reservation or maintenance closure at a time. A booking from 10:00 to 12:00 blocks an 11:30 arrival, but the next driver can start at 12:00. [See the database constraint](https://github.com/DJJW26/traffic_park/blob/main/server/migrations/002_bookings.sql)
+> **One booking, one conflict**
+>
+> In the two-phone exercise, both drivers see Space 7 available from 10:00 to 12:00. Only one can get a booking reference for that slot.
 
-## What if the reply never arrives?
+The availability screen can be out of date by the time someone taps Confirm. I put the overlap check in PostgreSQL, where reservations and maintenance closures share the same schedule. A booking that ends at noon leaves room for another to start at noon. [Try the two-driver exercise](https://github.com/DJJW26/traffic_park/blob/main/docs/USAGE.md#test-a-booking-conflict)
 
-The server can save a booking just as the phone loses its connection. In Park Smart, the driver can choose **Check and retry**. The app sends the same request key, and the API returns the original reference if the booking already exists. [See the concurrency tests](https://github.com/DJJW26/traffic_park/blob/main/server/tests/test_bookings.py)
+## Did my booking go through?
 
-## At the lot
+The server can save a reservation just as the phone loses its connection. Before sending the request, the app saves a unique key on the phone. When the driver taps **Check and retry**, the app looks up the booking by that key. If it finds nothing, it resends the original request with the same key.
 
-The driver pays on arrival. Attendants can find a booking by reference or space, check vehicles in and out, record no-shows and close spaces for maintenance. Checking out early leaves the original time window reserved.
+The server handles matching requests one at a time. If the first one succeeded, the second gets the original booking reference. [How the app and database handle competing requests](https://github.com/DJJW26/traffic_park/blob/main/docs/ARCHITECTURE.md#three-ways-requests-can-collide)
 
-I built Park Smart for a single lot. The Android app’s **Explore demo** works offline with sample data. Sign-in and real reservations require the local FastAPI server and PostgreSQL database. [Android test build and setup](https://github.com/DJJW26/traffic_park#install-the-android-test-app)
+## Is the space actually empty?
+
+A reservation can end at noon while the car is still there at 12:05. I track visits separately so the next driver can hold a valid booking while the app blocks check-in until the previous car is checked out. The attendant checks the space in person. [Run a shift](https://github.com/DJJW26/traffic_park/blob/main/docs/USAGE.md#run-a-shift)
+
+I built Park Smart for a single lot. The Android app’s **Explore demo** works offline with sample data. Sign-in and real reservations require the local FastAPI server and PostgreSQL database. [Android setup and project guides](https://github.com/DJJW26/traffic_park/blob/main/docs/README.md)
