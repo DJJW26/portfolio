@@ -65,52 +65,35 @@ const interests = [
   },
 ]
 ---
-<section class="outside" id="personal" aria-labelledby="outside-title">
-  <h3 id="outside-title">Outside work</h3>
-  <div class="interests">
-    {interests.map(({id, title, icon}) => (
-      <a href={local('outside-work/#' + id)}>
-        <DotGlyph icon={icon} />
-        <span>{title}</span>
-        <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5">
-          <path d="M3 10h14m-6-6 6 6-6 6"/>
-        </svg>
-      </a>
-    ))}
-  </div>
+<section class="outside" id="personal" aria-label="Outside work">
+  {interests.map(({id, title, icon}) => (
+    <a href={local('outside-work/#' + id)} aria-label={title}>
+      <DotGlyph icon={icon} />
+    </a>
+  ))}
 </section>
 <style>
   .outside {
     grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(1rem, 7vw, 7rem);
     margin-top: 1rem;
     scroll-margin-block-start: clamp(6rem, 30svh, 19rem);
-    text-shadow: 0 0 6px var(--frame), 0 0 12px var(--frame);
   }
-  h3 {
-    font-size: clamp(2rem, 3.8vw, 3.5rem);
-    font-weight: 550;
-    letter-spacing: -.065em;
-    line-height: 1.06;
-    margin-bottom: clamp(1.25rem, 2.5vw, 2.2rem);
-  }
-  .interests { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3vw; }
   a {
-    --glyph: clamp(3rem, 5vw, 4rem);
+    --glyph: clamp(3.25rem, 7vw, 5.5rem);
     display: grid;
-    grid-template-columns: var(--glyph) 1fr auto;
-    align-items: center;
-    gap: clamp(.65rem, 1.3vw, 1.25rem);
-    padding-block: 1.2rem;
-    border-top: 1px solid var(--line);
-    font-size: clamp(1.125rem, 2vw, 1.85rem);
-    font-weight: 520;
-    letter-spacing: -.045em;
-    text-decoration: none;
+    place-items: center;
+    padding: .65rem;
+    border-radius: .6rem;
   }
-  a > svg, a:is(:hover, :focus-visible) { color: var(--accent); }
-  a:is(:hover, :focus-visible) { border-color: currentColor; }
-  @media (max-width: 780px) {
-    .interests { grid-template-columns: 1fr; gap: 0; }
-    a { --glyph: 2.5rem; gap: .85rem; padding-block: .8rem; font-size: clamp(1.15rem, 4.8vw, 1.45rem); }
+  a:is(:hover, :focus-visible) {
+    filter: drop-shadow(0 0 .65rem color-mix(in srgb, var(--accent) 50%, transparent));
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html[data-motion=auto]) a { transition: transform .2s ease; }
+    :global(html[data-motion=auto]) a:is(:hover, :focus-visible) { transform: scale(1.1); }
   }
 </style>
