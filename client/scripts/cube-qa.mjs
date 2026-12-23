@@ -38,6 +38,11 @@ try {
     const canvas = target('canvas')
     const image = () => canvas.evaluate((c) => c.toDataURL())
     const original = await image()
+    // Sample the top face above the center letter, away from the sticker seams.
+    const [red, green, blue] = await canvas.evaluate((c) =>
+      Array.from(c.getContext('2d').getImageData(c.width * 0.46, c.height * 0.135, 1, 1).data),
+    )
+    assert.ok(red > 180 && green > 145 && blue < 140, 'Yellow face starts on top')
     const cdp = await page.context().newCDPSession(page)
     async function swipe() {
       await canvas.scrollIntoViewIfNeeded()

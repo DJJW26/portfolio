@@ -16,11 +16,11 @@ type Point = [number, number]
 type Panel = { pos: Vec; normal: Vec; corners: Point[] }
 const paint: Record<string, string> = {
   F: '#44e2bb',
-  R: '#ff585f',
-  U: '#f3f5ff',
-  D: '#ffdc42',
+  R: '#ff902e',
+  U: '#ffdc42',
+  D: '#f3f5ff',
   B: '#457cfa',
-  L: '#ff902e',
+  L: '#ff585f',
 }
 const key = (v: Vec) => v[0] * 9 + v[1] * 3 + v[2]
 const slot = (p: Vec, n: Vec) => key(p) * 32 + key(n)
