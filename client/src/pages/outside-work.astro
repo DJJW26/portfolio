@@ -8,22 +8,14 @@ import Tennis from '../components/Tennis.astro'
 import Cube from '../components/Cube.astro'
 import Monitor from '../components/InstrumentMonitor.astro'
 
-const interests = [
+const instruments = [
   {
     id: 'guitar', title: 'Guitar',
-    copy: 'I like picking out a chord one string at a time. Suddenly I can hear a little melody hiding in it.',
+    copy: 'i like how there are like 5 ways to play a single note on a fretboard',
   },
   {
     id: 'keyboard', title: 'Piano',
-    copy: 'I can play the same tune with my right hand and change its whole mood with a few notes in my left.',
-  },
-  {
-    id: 'tennis', title: 'Lawn tennis',
-    copy: 'I also play lawn tennis. Try a game of singles against the computer.',
-  },
-  {
-    id: 'cube', title: 'Rubik’s Cube',
-    copy: 'I like the moment when a face I’ve just solved falls apart, then comes back together a few turns later.',
+    copy: 'the same tune with different chords can change the entire mood?',
   },
 ] as const
 ---
@@ -32,26 +24,29 @@ const interests = [
     <header>
       <h1>Outside work</h1>
       <nav aria-label="Outside work">
-        {interests.map(({ id, title }) => <a href={'#' + id}>{title}</a>)}
+        <a href="#music">Music</a>
+        <a href="#tennis">Lawn tennis</a>
+        <a href="#cube">Rubik’s Cube</a>
       </nav>
     </header>
-    {interests.map(({ id, title, copy }) => id === 'cube' ? (
-      <Cube title="I also like to solve puzzles for fun" copy={copy} />
-    ) : id === 'tennis' ? (
-      <Tennis title={title} copy={copy} />
-    ) : (
-      <section id={id} aria-labelledby={id + '-title'}>
-        <div>
-          <h2 id={id + '-title'}>{title}</h2>
-          <p>{copy}</p>
-          <Monitor kind={id === 'keyboard' ? 'piano' : 'guitar'} />
-        </div>
-        <div class="instrument">
-          <noscript><InterestArt subject={id} /><p>Enable JavaScript to play the {title.toLowerCase()}.</p></noscript>
-          <div class="playable">{id === 'keyboard' ? <Piano /> : <Guitar />}</div>
-        </div>
-      </section>
-    ))}
+    <section id="music" aria-labelledby="music-title">
+      <h2 id="music-title">Music</h2>
+      {instruments.map(({ id, title, copy }) => (
+        <section id={id} aria-labelledby={id + '-title'}>
+          <div>
+            <h3 id={id + '-title'}>{title}</h3>
+            <p>{copy}</p>
+            <Monitor kind={id === 'keyboard' ? 'piano' : 'guitar'} />
+          </div>
+          <div class="instrument">
+            <noscript><InterestArt subject={id} /><p>Enable JavaScript to play the {title.toLowerCase()}.</p></noscript>
+            <div class="playable">{id === 'keyboard' ? <Piano /> : <Guitar />}</div>
+          </div>
+        </section>
+      ))}
+    </section>
+    <Tennis title="Lawn tennis" copy="I also play lawn tennis. Try a game of singles against the computer." />
+    <Cube title="I also like to solve puzzles for fun" copy="my Personal best is 9 seconds" />
     <a class="return" href={local('#personal')}>← Back to portfolio</a>
   </article>
 </Site>
@@ -67,23 +62,24 @@ const interests = [
   a:hover, a:focus-visible { color: var(--accent); text-decoration: underline; }
   .return { color: var(--accent); margin-top: 1.5rem; }
   h1 { font-size: clamp(2.85rem, 7.5vw, 6.75rem); font-weight: 550; line-height: 1; letter-spacing: -.075em; }
-  section {
+  #music { border-top: 1px solid var(--line); }
+  #music-title { margin-top: 2rem; font-size: clamp(2.2rem,4.75vw,4.35rem); font-weight: 540; letter-spacing: -.065em; line-height: 1.05; }
+  #music > section {
     display: grid; grid-template-columns: minmax(0, 36fr) minmax(0, 64fr);
     align-items: center; gap: 4vw; padding-block: clamp(2rem, 3vw, 3rem);
-    border-top: 1px solid var(--line);
   }
   @media (min-width: 851px) {
-    #keyboard { grid-template-columns: minmax(0, 64fr) minmax(0, 36fr); }
+    #music > #keyboard { grid-template-columns: minmax(0, 64fr) minmax(0, 36fr); }
     #keyboard .instrument { grid-column: 1; grid-row: 1; }
     #keyboard > div:first-child { grid-column: 2; }
   }
-  h2 { margin-bottom: 1rem; font-size: clamp(2.2rem, 4.75vw, 4.35rem); font-weight: 540; letter-spacing: -.065em; line-height: 1.05; }
+  h3 { margin-bottom: 1rem; font-size: clamp(1.85rem, 3.5vw, 3rem); font-weight: 540; letter-spacing: -.065em; line-height: 1.05; }
   p { color: var(--muted); max-width: 34ch; font-size: clamp(1rem, 1.5vw, 1.27rem); text-wrap: pretty; }
   @media(max-width: 850px) {
-    section { grid-template-columns: 1fr; gap: 1rem; }
+    #music > section { grid-template-columns: 1fr; gap: 1rem; }
     header { flex-direction: column; gap: .7rem; }
     nav { gap: clamp(.55rem, 3.4vw, 2.3rem); }
     p { max-width: 43ch; }
-    h2 { margin-bottom: .7rem; }
+    h3 { margin-bottom: .7rem; }
   }
 </style>
