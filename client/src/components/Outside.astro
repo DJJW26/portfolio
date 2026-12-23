@@ -64,6 +64,28 @@ const interests = [
     ],
   },
   {
+    id: 'skating', title: 'Roller skating',
+    icon: [
+      '.#######.........',
+      '.#.....#.........',
+      '.#######.........',
+      '.#....##.........',
+      '.#....###........',
+      '.#.....###.......',
+      '.#......###......',
+      '.#.......######..',
+      '.#............##.',
+      '.###############.',
+      '.##..........###.',
+      '..############.##',
+      '...###.....###...',
+      '..##.##...##.##..',
+      '..#...#...#...#..',
+      '..##.##...##.##..',
+      '...###.....###...',
+    ],
+  },
+  {
     id: 'cube', title: 'Rubik’s Cube',
     icon: [
       '.......###.......',
@@ -100,12 +122,12 @@ const interests = [
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: clamp(.25rem, 5vw, 5rem);
+    gap: clamp(.25rem, 3vw, 4rem);
     margin-top: 1rem;
     scroll-margin-block-start: clamp(6rem, 30svh, 19rem);
   }
   a {
-    --glyph: clamp(2.75rem, 11vw, 5.5rem);
+    --glyph: clamp(2.25rem, 11vw, 5.5rem);
     display: grid;
     place-items: center;
     padding: clamp(.25rem, 1.5vw, .65rem);

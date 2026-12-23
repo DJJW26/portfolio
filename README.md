@@ -16,6 +16,10 @@ Divij Jhunjhunwala’s interactive portfolio. One field of particles travels thr
 
 Play singles against the computer on a grass court. Tap the court or choose Serve. Move the mint racket with your mouse, a drag or the left and right arrows. Returns are automatic. Catch the ball near the edge of your racket to aim wide. Space serves or pauses while the court is focused. You serve every point in this arcade version. Win four points with a two-point lead.
 
+### [Roller skating](https://djjw26.github.io/portfolio/outside-work/#skating)
+
+Skate 300 metres through the city. Tap the track or press Space to jump cones and collect stars. You have three lives. Press P to pause or resume.
+
 ### [3D cube](https://djjw26.github.io/portfolio/outside-work/#cube)
 
 Drag to inspect the cube, or focus it and use the arrow keys. Select **Turn layers** to swipe a row or column. The center letters identify the faces as the view rotates.

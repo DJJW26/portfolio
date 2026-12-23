@@ -5,6 +5,7 @@ import InterestArt from '../components/InterestArt.astro'
 import Piano from '../components/Piano.astro'
 import Guitar from '../components/Guitar.astro'
 import Tennis from '../components/Tennis.astro'
+import Skating from '../components/Skating.astro'
 import Cube from '../components/Cube.astro'
 import Monitor from '../components/InstrumentMonitor.astro'
 
@@ -19,13 +20,14 @@ const instruments = [
   },
 ] as const
 ---
-<Site title={'Outside work · ' + name} description="Play guitar or piano, solve a 3D cube, or try a game of lawn tennis.">
+<Site title={'Outside work · ' + name} description="Play guitar or piano, try lawn tennis or roller skating, and solve a 3D cube.">
   <article class="shell leisure">
     <header>
       <h1>Outside work</h1>
       <nav aria-label="Outside work">
         <a href="#music">Music</a>
         <a href="#tennis">Lawn tennis</a>
+        <a href="#skating">Roller skating</a>
         <a href="#cube">Rubik’s Cube</a>
       </nav>
     </header>
@@ -45,7 +47,8 @@ const instruments = [
         </section>
       ))}
     </section>
-    <Tennis title="Lawn tennis" copy="I also play lawn tennis. Try a game of singles against the computer." />
+    <Tennis title="Lawn tennis" copy="I play lawn tennis. Try a game of singles against the computer." />
+    <Skating />
     <Cube title="I also like to solve puzzles for fun." copy="My personal best is 9 seconds." />
     <a class="return" href={local('#personal')}>← Back to portfolio</a>
   </article>
