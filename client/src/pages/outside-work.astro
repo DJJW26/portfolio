@@ -11,11 +11,11 @@ import Monitor from '../components/InstrumentMonitor.astro'
 const instruments = [
   {
     id: 'guitar', title: 'Guitar',
-    copy: 'i like how there are like 5 ways to play a single note on a fretboard',
+    copy: 'I like how I can play some notes in five different places on the fretboard.',
   },
   {
     id: 'keyboard', title: 'Piano',
-    copy: 'the same tune with different chords can change the entire mood?',
+    copy: 'How can the same tune feel so different just by changing the chords?',
   },
 ] as const
 ---
@@ -46,7 +46,7 @@ const instruments = [
       ))}
     </section>
     <Tennis title="Lawn tennis" copy="I also play lawn tennis. Try a game of singles against the computer." />
-    <Cube title="I also like to solve puzzles for fun" copy="my Personal best is 9 seconds" />
+    <Cube title="I also like to solve puzzles for fun." copy="My personal best is 9 seconds." />
     <a class="return" href={local('#personal')}>← Back to portfolio</a>
   </article>
 </Site>
