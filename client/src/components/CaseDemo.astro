@@ -12,7 +12,7 @@ const demos: Record<string, string[]> = {
 const policies = [
   ['Baseline','30.14','0%','0','0.00%','First-fit placement charges every host at maximum power, even under light load.'],
   ['Round-Robin','21.65','28.2%','0','0.00%','Cycling through hosts spreads the load without moving running VMs.'],
-  ['PABFD','15.50','48.6%','0','0.00%','Choosing the smallest increase in power nearly halved energy use without any migrations.'],
+  ['PABFD','15.50','48.6%','0','0.00%','PABFD used 48.6% less energy than the full-power baseline and 28.4% less than Round-Robin.'],
   ['MBFD','12.76','57.7%','1,298','3.00%','Consolidating VMs used the least energy, but introduced migrations and SLA violations.'],
 ]
 const signals = [

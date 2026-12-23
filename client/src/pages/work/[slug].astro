@@ -71,6 +71,26 @@ const [light, shade] = tones[project.id] ?? tones.hookline
   .case-actions { display:flex; align-items:center; flex-wrap:wrap; gap:.25rem 1.25rem; margin-top:1.5rem; }
   .next-project a { display:inline-block; }
   .prose { padding-top:2rem; }
+  .prose :global(blockquote) {
+    margin: 1.6rem 0;
+    padding-block: 1.25rem;
+    border-block: 1px solid var(--line);
+    color: var(--muted);
+    display: grid;
+    gap: .85rem 2rem;
+    align-items: center;
+  }
+  .prose :global(blockquote p) { margin: 0; }
+  .prose :global(blockquote strong) {
+    display: block;
+    font: 540 clamp(2rem, 4.2vw, 3.35rem)/1.06 var(--display);
+    letter-spacing: -.055em;
+    color: var(--accent);
+    text-wrap: balance;
+  }
+  @media (min-width: 700px) {
+    .prose :global(blockquote) { grid-template-columns: 42% 1fr; }
+  }
   .prose :global(pre) { white-space:pre; overflow:auto; font-size:.88rem; }
   .prose :global(table) { display:block; overflow-x:auto; white-space:nowrap; }
   .prose :global(:is(td,th)) { padding:.68rem .75rem; }

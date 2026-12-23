@@ -12,16 +12,17 @@ repository: https://github.com/DJJW26/CloudSim
 art: cloudsim.webp
 ---
 
-## How much energy can placement save?
+## What did placement alone save?
 
-I compared four allocation policies in CloudSim 3.0.3 using a scaled scenario with 10 hosts and 16 VMs. I implemented the Round-Robin and PABFD placement policies and their experiment entry points. I reused CloudSim's reference scenario, baseline, and migration-enabled implementation for the comparison of the heuristics described by Beloglazov, Abawajy, and Buyya (2012). [Experiment setup and implementation notes](https://github.com/DJJW26/CloudSim#what-this-actually-is)
+> **6.15 kWh less**
+>
+> In the simulation, energy use fell from 21.65 kWh with Round-Robin to 15.50 kWh with PABFD. That’s a 28.4% reduction with the same power model and no VM migrations.
 
-## What each policy changes
+The 48.6% figure compares PABFD with a baseline that charges every host at full power. To isolate placement, I compared two policies that both account for load. Round-Robin spreads the work across hosts. PABFD looks for the host that can take the next VM with the smallest increase in power.
 
-- **Baseline** uses first-fit placement and models hosts at maximum power regardless of load.
-- **Round-Robin** cycles through hosts as it places VMs. Migration is disabled.
-- **PABFD** chooses the host with the smallest estimated increase in power among the hosts that can fit the VM. Migration is disabled.
-- **MBFD** uses CloudSim's static utilization threshold and minimum-migration-time selection policy to consolidate VMs during the run.
+## How I set up the comparison
+
+I ran the same 16 virtual machines on 10 simulated hosts in CloudSim 3.0.3. I implemented Round-Robin and PABFD and used CloudSim’s reference implementations for the baseline and the migration experiment. [Experiment setup and implementation notes](https://github.com/DJJW26/CloudSim#what-this-actually-is)
 
 ## Results from the simulated scenario
 
@@ -32,4 +33,4 @@ I compared four allocation policies in CloudSim 3.0.3 using a scaled scenario wi
 | PABFD | 15.50 kWh | 48.6% | 0 | 0.00% |
 | MBFD | 12.76 kWh | 57.7% | 1,298 | 3.00% |
 
-PABFD used less energy than Round-Robin in this run, with zero migrations and zero SLA violations under both policies. MBFD used the least energy, with 1,298 migrations and an overall SLA violation rate of 3%. The repository provides scripts to rerun the four experiments and console logs for the recorded results. [Recorded results](https://github.com/DJJW26/CloudSim#results-obtained-see-output_logs-for-full-console-output) · [Experiment logs](https://github.com/DJJW26/CloudSim/tree/main/output_logs)
+Allowing migrations saved another 2.74 kWh in this run. That came at a cost. MBFD moved virtual machines 1,298 times and recorded a 3% overall SLA violation rate. If the workload needs to stay put, I’d choose PABFD. [Simulation results and policy comparison](https://github.com/DJJW26/CloudSim#results-obtained-see-output_logs-for-full-console-output)

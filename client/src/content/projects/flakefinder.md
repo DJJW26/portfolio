@@ -13,27 +13,20 @@ repository: https://github.com/DJJW26/flakefinder
 art: flakefinder.webp
 ---
 
-## A green rerun can hide the original failure
+## Which test should block the build?
 
-I wrote flakefinder to wrap the test command a project already uses. It reads the runner’s reports and retries just the failed tests when the runner supports it. If a test is still failing on the last attempt, the build fails. [CLI usage guide](https://github.com/DJJW26/flakefinder/blob/main/docs/USAGE.md)
+In the example above, `flaky-counter` passes on its second attempt. I’d still want to know why it failed the first time. The other test, `always-fail`, exhausts its retries and keeps the build red.
 
-## What a retry tells you
+I built flakefinder around the test command a project already uses. Where the runner supports it, I retry only the failures. That saves work on a large suite, but running one test in isolation can hide a dependency on the test before it. For those bugs I can rerun the whole suite. [Retry options](https://github.com/DJJW26/flakefinder/blob/main/docs/USAGE.md)
 
-The repository includes a Jest fixture with two deliberately different failure patterns. This is a simplified trace of the fixture.
+## How much history can a file handle?
 
-```text
-                   Attempt 1   Attempt 2   Attempt 3
-flaky-counter      FAIL        PASS       —
-always-fail        FAIL        FAIL       FAIL
+> **About 90 ms**
+>
+> Time to generate a report from 150,000 test observations in the original benchmark. This measures the reporting step after the tests have run.
 
-Result: one test recovered, one failure persisted.
-Exit code: 1
-```
+I kept the history in a plain file, with one JSON record per line. I can inspect it by hand, and if a line is damaged, flakefinder can skip it and read the rest. When several jobs share that file, a write lock makes them take turns. [Storage decisions and benchmarks](https://github.com/DJJW26/flakefinder/blob/main/docs/EXPLAINER.md#part-8--design-decisions-and-rejected-alternatives)
 
-In this run, I’d investigate `flaky-counter` for intermittent failures. It’s `always-fail` that blocks the build. I also test flakefinder against pytest and Go fixtures. [Fixture documentation](https://github.com/DJJW26/flakefinder#development)
+## What changed on this pull request?
 
-## Following a test across builds
-
-A single retry tells me very little. I keep a JSONL history and look for tests that pass and fail on the same commit, recover on retry or flip between builds. The score includes a confidence estimate, so a test with two runs doesn’t look as conclusive as one with a long history. [Scoring and architecture](https://github.com/DJJW26/flakefinder/blob/main/docs/EXPLAINER.md)
-
-The GitHub Action reads test reports, caches that history and can flag new or recurring failures on a pull request. There’s also an HTML dashboard for comparing runs. [GitHub Action guide](https://github.com/DJJW26/flakefinder/blob/main/docs/github-action.md)
+The GitHub Action caches that history between builds. It can flag a test that keeps switching between pass and fail on the same commit. I include a confidence estimate so a test with two runs carries less weight than one with a long history. [GitHub Action guide](https://github.com/DJJW26/flakefinder/blob/main/docs/github-action.md)

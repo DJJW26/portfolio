@@ -12,21 +12,18 @@ repository: https://github.com/DJJW26/hookline
 art: hookline.webp
 ---
 
-## Reproduce a webhook on demand
+## Did the customer get credited twice?
 
-A webhook fails. The log shows a 500, but what did the sender actually send? I built hookline to listen locally and keep the original headers and body. I can search the requests in my terminal and reopen them after a restart. [Project README](https://github.com/DJJW26/hookline#features)
+> **Two deliveries, one credit**
+>
+> In my local payment test, the receiver returns HTTP 204 both times. It would send the same replies even if it credited the account twice.
 
-## Review an edit and replay it
+I saved a sample Razorpay payment as a fixture, a file that lets me replay the same event whenever I change the handler. The test receiver remembers the event ID and credits it once. To catch a regression, the test checks the final balance as well as the HTTP responses. [How to replay a fixture](https://github.com/DJJW26/hookline/blob/main/docs/RECIPES.md#webhook-regression-fixtures)
 
-Here’s a small example. I send JSON to `/hooks/demo?source=local`, change the greeting and check the diff before replaying it against localhost.
+## What happens when the terminal falls behind?
 
-```diff
--{"hello":"world"}
-+{"hello":"hookline"}
-```
+A burst of webhooks can arrive faster than the screen can redraw. I keep the HTTP listener and the history file in a session that runs independently of the terminal interface.
 
-The test server replies with HTTP 200 and echoes the path and edited body. I can check both in the response tab. [Local capture and replay recipe](https://github.com/DJJW26/hookline/blob/main/docs/RECIPES.md#local-quickstart)
+The session tries to save each capture before it queues a screen update. If the display queue fills up, hookline counts missed updates separately from failed saves. That distinction tells me whether to look for a missing request in the history file.
 
-## Keep the request as a regression fixture
-
-If the request reproduces a bug, I can save the text capture as a versioned fixture and replay it against a local handler after the fix. [Regression fixture recipe](https://github.com/DJJW26/hookline/blob/main/docs/RECIPES.md#webhook-regression-fixtures)
+The terminal reads up to 32 captures at a time. The payment test skips the terminal entirely and uses the same replay code. [Follow a webhook through hookline](https://github.com/DJJW26/hookline/blob/main/docs/ARCHITECTURE.md#data-flow-of-one-webhook)
