@@ -1,0 +1,105 @@
+---
+interface Props { kind: 'piano' | 'guitar' }
+const { kind } = Astro.props
+---
+<div class="monitor" data-monitor={kind} hidden>
+  <div class="pitch">
+    <svg viewBox="0 0 102 32" aria-hidden="true"><path d="M0 16H102" /></svg>
+    <output aria-label={kind + ' pitch'} aria-live="off">A4 = 440 Hz</output>
+  </div>
+  <div class="mix">
+    <label>
+      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M3 9h4l6-5v16l-6-5H3zM16 9q3 3 0 6m3-9q6 6 0 12" />
+      </svg>
+      <input aria-label="Instrument volume" type="range" min="0" max="100" value="70" />
+    </label>
+    <button type="button" aria-label="Stop all notes" title="Stop all notes (Esc)">
+      <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><rect width="10" height="10" rx="1" fill="currentColor" /></svg>
+      Stop
+    </button>
+  </div>
+  <p role="alert" hidden>Audio couldn’t start. Check your browser’s sound settings and try again.</p>
+</div>
+<script>
+  import { frequency, setVolume, stopAll, waveform } from '../scripts/instrument-audio'
+
+  const panels = [...document.querySelectorAll<HTMLElement>('[data-monitor]')]
+  const sliders = panels.map(panel => panel.querySelector('input')!)
+  const names = ['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B']
+  const resetLine = 'M0 16H102'
+  function stop() {
+    stopAll()
+    document.dispatchEvent(new Event('instrument-stop'))
+  }
+  panels.forEach(panel => {
+    const kind = panel.dataset.monitor as 'piano' | 'guitar'
+    const path = panel.querySelector('path')!
+    const output = panel.querySelector('output')!
+    const error = panel.querySelector('p')!
+    let frame = 0
+    let end = 0
+    function draw() {
+      const data = waveform(kind)
+      if (!data || performance.now() >= end || document.documentElement.dataset.motion === 'off') {
+        path.setAttribute('d', resetLine)
+        frame = 0
+        return
+      }
+      let d = ''
+      for (let i = 0; i <= 102; i++) {
+        const y = Math.max(1, Math.min(31, 16 - data[i * 10] * 84))
+        d += (i ? 'L' : 'M') + i + ' ' + y.toFixed(1)
+      }
+      path.setAttribute('d', d)
+      frame = requestAnimationFrame(draw)
+    }
+    document.addEventListener('instrument-note', event => {
+      const note = (event as CustomEvent).detail
+      if (kind !== note.kind) return
+      const n = note.midi
+      output.value = names[n % 12] + (Math.floor(n / 12) - 1) + ' · ' + frequency(n).toFixed(2) + ' Hz'
+      end = performance.now() + 2500
+      if (!frame) frame = requestAnimationFrame(draw)
+    })
+    document.addEventListener('instrument-error', () => { error.hidden = false })
+    document.addEventListener('instrument-stop', () => {
+      end = 0
+      output.value = 'A4 = 440 Hz'
+    })
+    panel.querySelector('button')!.addEventListener('click', stop)
+    panel.hidden = false
+  })
+  for (const slider of sliders) slider.addEventListener('input', () => {
+    setVolume(slider.valueAsNumber / 100)
+    for (const other of sliders) other.value = slider.value
+  })
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !document.querySelector('dialog[open]')) stop()
+  })
+  window.addEventListener('blur', stop)
+  window.addEventListener('pagehide', stop)
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stop() })
+</script>
+
+<style>
+  .monitor { margin-top: 1.4rem; width: fit-content; font: .875rem/1.4 var(--mono); }
+  .pitch, .mix, label, button { display: flex; align-items: center; gap: .85rem; }
+  .pitch { color: var(--accent); }
+  .pitch svg { width: 6.375rem; height: 2rem; stroke: var(--metal); }
+  svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; }
+  .mix { color: var(--muted); justify-content: space-between; gap: 1.25rem; }
+  input { margin: 0; height: 44px; width: 6.375rem; accent-color: var(--accent); cursor: pointer; }
+  button { cursor: pointer; min-height: 44px; gap: .55rem; border: none; padding: 0 .2rem; color: inherit; background: none; }
+  button:hover { color: var(--accent); }
+  p { max-width: 32ch; }
+  @media(max-width: 850px) {
+    .monitor { display: flex; flex-wrap: wrap; align-items: center; gap: 0 2rem; margin-top: .85rem; }
+  }
+  @media(max-width: 560px) {
+    .monitor { width: 100%; gap: 0 .8rem; justify-content: space-between; }
+    .pitch svg { display: none; }
+    .mix, label { gap: .55rem; }
+    input { width: clamp(3rem, 17vw, 6rem); }
+  }
+</style>

@@ -8,6 +8,16 @@ const read = (path) => readFileSync(new URL(path, dist), 'utf8')
 const base = '/portfolio/'
 const home = read('index.html')
 const archive = read('work/index.html')
+const outside = read('outside-work/index.html')
+for (const id of ['guitar', 'keyboard', 'cube']) {
+  assert.ok(home.includes(base + 'outside-work/#' + id))
+  assert.equal(outside.split('id="' + id + '"').length, 2)
+}
+assert.equal(outside.match(/data-string="/g)?.length, 6)
+assert.equal(outside.match(/data-note="/g)?.length, 13)
+assert.equal(outside.match(/data-chord="/g)?.length, 6)
+assert.equal(outside.match(/data-monitor="/g)?.length, 2)
+assert.doesNotMatch(home, /data-monitor=|instrument-audio\./)
 assert.match(home, /Divij/)
 assert.match(home, /id="commands"/)
 assert.match(home, /id="density"/)
@@ -76,6 +86,7 @@ for (const slug of projects) {
 for (const html of [
   home,
   archive,
+  outside,
   read('404.html'),
   ...projects.map((slug) => read('work/' + slug + '/index.html')),
 ]) {

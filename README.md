@@ -4,6 +4,14 @@ Divij Jhunjhunwala’s interactive portfolio. One field of particles travels thr
 
 [Open the portfolio](https://djjw26.github.io/portfolio/) · [Playground](https://djjw26.github.io/portfolio/playground/) · [All projects](https://djjw26.github.io/portfolio/work/) · [Build and development notes](client/README.md)
 
+## Outside work
+
+[Play guitar](https://djjw26.github.io/portfolio/outside-work/#guitar) or [play piano](https://djjw26.github.io/portfolio/outside-work/#keyboard). Sound starts with your first note. The browser synthesizes both instruments locally in equal temperament with A4 at 440 Hz.
+
+- **Guitar** — Choose Open, C, G, D, Am or Em. Pluck a string, sweep across the strings, press 1–6 or select Strum down or Strum up. With Open selected, an upstroke starts on the bottom E4 string. An × marks a muted string.
+- **Piano** — Use A S D F G H J K for white keys and W E T Y U for black keys. Play several notes together, slide across the keys, change octaves from C2 through C7, or turn on Sustain.
+- Both volume sliders control the same output. Press Escape or Stop to silence both instruments.
+
 ## Easter eggs
 
 <details>
