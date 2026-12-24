@@ -292,6 +292,8 @@ void main(){
   tint=vec4(c,clamp(alpha,0.,1.));
   // Move the facet as one piece, even directly over the impact.
   gl_Position=vec4((pos+facet)/(.71+margin),0.,1.);
+  // A sprite this faint rounds to nothing. Keep it from being rasterized.
+  if((pass==1||pass==3) && tint.a<.0019) gl_Position=vec4(2.,2.,2.,1.);
 }`
 
 const fragment = `#version 300 es
@@ -585,8 +587,7 @@ export async function mount(stage: HTMLElement, motion: Motion) {
   let colorTarget: number[] = [],
     colors: number[] = []
   let mode = '',
-    density = 1,
-    fast = 0
+    density = 1
   const device = navigator as Navigator & {
     connection?: { saveData?: boolean }
     deviceMemory?: number
@@ -621,8 +622,14 @@ export async function mount(stage: HTMLElement, motion: Motion) {
     try { sessionStorage.setItem(phaseKey, String(clock)) } catch {}
   })
   let quality = 1,
-    slow = 0,
     glow = 1
+  // Smoothed frame time while moving, and how long quality has held.
+  let pace = 16,
+    steady = 0,
+    slow = 0,
+    drops = 0,
+    wasMoving = false,
+    movedAt = -Infinity
   let poses = plot()
   let px = 0,
     py = 0,
@@ -657,7 +664,8 @@ export async function mount(stage: HTMLElement, motion: Motion) {
               : limited
                 ? 0.64
                 : 1
-      slow = fast = 0
+      pace = 16
+      steady = slow = drops = 0
     }
     glow = Number(style.getPropertyValue('--glow').trim() || 1)
     gl.uniform1f(u.glow, glow)
@@ -688,6 +696,7 @@ export async function mount(stage: HTMLElement, motion: Motion) {
       !orbitMoving &&
       !gesture.busy &&
       s === lastScroll &&
+      now - movedAt > 160 &&
       dt < restInterval &&
       Math.abs(px - gx) + Math.abs(py - gy) < 0.01
     ) {
@@ -700,6 +709,7 @@ export async function mount(stage: HTMLElement, motion: Motion) {
     }
     const moving = s !== lastScroll || gesture.busy
     lastScroll = s
+    if (moving) movedAt = now
     if (dirty) {
       poses = plot()
       bounds = mapLetters()
@@ -851,11 +861,16 @@ export async function mount(stage: HTMLElement, motion: Motion) {
       (link.half * 2) / side,
       attraction,
     )
+    // Reallocating the drawing buffer stalls a phone. Hold one size from pose
+    // to pose, then sharpen once for the stars when only they are left.
+    const detail = !mobile
+      ? base
+      : 1.42 * (fade < 0.32 ? Math.max(a.size, b.size) : Math.max(innerWidth, innerHeight) * 0.99)
     const dim = Math.min(
       mode === 'auto' && (saving || limited) ? 896 : 1500,
       Math.max(
         256,
-        Math.ceil((base * Math.min(1.7, devicePixelRatio) * quality) / 128) *
+        Math.ceil((detail * Math.min(1.7, devicePixelRatio) * quality) / 128) *
           128,
       ),
     )
@@ -923,8 +938,10 @@ export async function mount(stage: HTMLElement, motion: Motion) {
       gl.drawElements(gl.POINTS, sparks.length, gl.UNSIGNED_SHORT, 0)
     }
     // Skip fully dispersed threads instead of rasterizing transparent lines.
+    // On phones every strand has faded between these points of a morph.
     if (
       fade < 0.32 &&
+      !(mobile && f > 0.28 && f < 0.72) &&
       (influence < 1 ||
         ((hand.blast < 0.34 || hand.blast > (hand.nova ? 1.94 : 1.5)) &&
           hand.tear < 0.85))
@@ -969,22 +986,34 @@ export async function mount(stage: HTMLElement, motion: Motion) {
         break
       }
     }
-    if (mode === 'auto' && !saving && !atEnd && dt < 500) {
-      // Hysteresis keeps the chosen quality stable through occasional long frames.
-      slow =
-        dt > (moving ? 29 : quality < 0.64 ? 62 : 49)
-          ? slow + 1
-          : Math.max(0, slow - 1)
-      fast = dt < (moving ? 21 : quality < 0.64 ? 54 : 39) ? fast + 1 : 0
-      if (slow >= 14) {
-        quality = Math.max(limited ? 0.46 : 0.55, quality - 0.18)
-        slow = fast = 0
-      }
-      if (fast >= 150) {
-        quality = Math.min(ceiling, quality + 0.18)
-        slow = fast = 0
+    if (mode === 'auto' && !saving && !atEnd && dt < 200) {
+      const lowest = limited ? 0.46 : 0.55
+      if (moving && wasMoving) {
+        // Average the frame times. A phone that misses every other refresh
+        // alternates short and long frames, which a plain count cancels out.
+        pace += (dt - pace) * 0.1
+        steady++
+        if (steady > 12 && pace > 21 && quality > lowest) {
+          quality = Math.max(lowest, quality - 0.18)
+          drops++
+          pace = 16
+          steady = 0
+        } else if (pace > 18) steady = Math.min(steady, 13)
+        // Resting frames are throttled, so only smooth movement earns detail
+        // back. Stop trying once this device has fallen short twice.
+        else if (steady > 240 && drops < 2 && quality < ceiling) {
+          quality = Math.min(ceiling, quality + 0.18)
+          steady = 0
+        }
+      } else if (!moving) {
+        slow = dt > (quality < 0.64 ? 62 : 49) ? slow + 1 : Math.max(0, slow - 1)
+        if (slow >= 14) {
+          quality = Math.max(lowest, quality - 0.18)
+          slow = 0
+        }
       }
     }
+    wasMoving = moving
     request()
   }
   const watcher = new ResizeObserver(resize)

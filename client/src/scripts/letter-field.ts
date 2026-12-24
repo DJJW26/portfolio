@@ -18,6 +18,7 @@ export function letterField(gl: WebGL2RenderingContext) {
     gl.UNSIGNED_BYTE,
     new Uint8Array(4),
   )
+  let painted = ''
   return () => {
     const r = heading.getBoundingClientRect(),
       style = getComputedStyle(heading)
@@ -27,11 +28,30 @@ export function letterField(gl: WebGL2RenderingContext) {
       )
     const pad = Math.ceil(font * 0.28),
       scale = 36 / font
+    const w = Math.ceil((r.width + 2 * pad) * scale)
+    const h = Math.ceil((r.height + 2 * pad) * scale)
+    const place = [
+      r.left - offset.m41 - pad,
+      r.top + scrollY - offset.m42 - pad,
+      w / scale,
+      h / scale,
+    ]
+    // A phone's toolbar resizes the page mid-scroll without moving a letter.
+    const key = [
+      font,
+      document.fonts.status,
+      ...Array.from(heading.children, (row) => {
+        const box = row.getBoundingClientRect()
+        return [box.left - r.left, box.top - r.top, box.width, box.height].map(Math.round)
+      }),
+    ].join()
+    if (key === painted) return place
     const mask = document.createElement('canvas')
-    const w = (mask.width = Math.ceil((r.width + 2 * pad) * scale))
-    const h = (mask.height = Math.ceil((r.height + 2 * pad) * scale))
+    mask.width = w
+    mask.height = h
     const ctx = mask.getContext('2d', { willReadFrequently: true })
     if (!ctx) return [0, 0, 0, 0]
+    painted = key
     ctx.scale(scale, scale)
     ctx.textBaseline = 'middle'
     for (const row of heading.children) {
@@ -75,11 +95,6 @@ export function letterField(gl: WebGL2RenderingContext) {
       gl.UNSIGNED_BYTE,
       new Uint8Array(data.buffer),
     )
-    return [
-      r.left - offset.m41 - pad,
-      r.top + scrollY - offset.m42 - pad,
-      w / scale,
-      h / scale,
-    ]
+    return place
   }
 }
