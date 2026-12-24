@@ -340,9 +340,20 @@ button[data-scatter]:focus-visible { outline:1px dashed var(--accent); }
     radial-gradient(ellipse at 60% 56%,color-mix(in srgb,var(--metal) 30%,transparent),transparent 51%);
 }
 @media (prefers-reduced-motion:no-preference) {
-  .hero h1,.project-title,.role h3 {transition:text-shadow .6s ease,color .25s}
-  h1[data-lit],.project-title[data-lit],[data-lit] .role h3 {
-    text-shadow: .08em 0 .58em color-mix(in srgb,var(--accent) calc(10% * var(--glow)), transparent);
+  .hero h1,.project-title,.role h3 {transition:color .25s}
+  /* The hero title is out of view whenever scrolling switches its glow. */
+  h1[data-lit] { text-shadow:.08em 0 .58em color-mix(in srgb,var(--accent) calc(10% * var(--glow)), transparent); }
+  /* Fade a finished copy of the glow. Animating text-shadow itself lays out
+     and repaints the heading on every frame of a morph. */
+  [data-glow] { position:relative; isolation:isolate; }
+  [data-glow]::after {
+    content:attr(data-glow); content:attr(data-glow) / "";
+    position:absolute; inset:0; z-index:-1; pointer-events:none;
+    color:transparent; opacity:0; transition:opacity .6s ease;
+  }
+  [data-lit][data-glow]::after,[data-lit] [data-glow]::after { opacity:1; }
+  [data-glow]::after {
+    text-shadow:.08em 0 .58em color-mix(in srgb,var(--accent) calc(10% * var(--glow)), transparent);
   }
 }
 body::before {

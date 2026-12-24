@@ -74,6 +74,14 @@ void main(){
   // Detach whole strands in waves, preserving connections within each one.
   float release=.16*n;
   float progress=clamp((f-release)/.84,0.,1.);
+  float drift=!mobile?0.:smoothstep(.025,.38,progress)*(1.-smoothstep(.62,.975,progress));
+  // This whole strand is dust, so its line has faded out. Skip the work.
+  if(pass==0 && drift>=.25 && transition.z==0.){
+    gl_Position=vec4(2.,2.,2.,1.);
+    gl_PointSize=1.;
+    tint=vec4(0.);
+    return;
+  }
   float m=smoothstep(0.,1.,progress);
   float scatter=4.*m*(1.-m);
 
@@ -119,13 +127,11 @@ void main(){
   // On small screens the shape separates into banks of drifting dust.
   // Different release times, heights and radii keep their paths asymmetric.
   // Use screen space here so perspective cannot push a bank off the glass.
-  float drift=0.;
   float plume=0.;
   if(mobile && scatter>0.){
     float bank=mod(lane,7.);
     float hand=mod(bank,2.)*2.-1.;
     float seed=rand(bank+floor(phase)*7.);
-    drift=smoothstep(.025,.38,progress)*(1.-smoothstep(.62,.975,progress));
     float trail=pow(t,1.7);
     float sweep=cos(t*4.1+n*2.7+clock*.57+bank);
     float altitude=(seed-.5)*.37+.58*(.5-progress);
@@ -979,7 +985,8 @@ export async function mount(stage: HTMLElement, motion: Motion) {
       gl.vertexAttribDivisor(0, 0)
       gl.vertexAttribDivisor(1, 0)
     }
-    for (let offset = 1; offset < poses.length; offset++) {
+    // While scrolling, prepare no further than the shape after next.
+    for (let offset = 1; offset < (moving ? 3 : poses.length); offset++) {
       const next = (from + offset) % poses.length
       if (!buffers.has(next)) {
         prepare(next, 12)

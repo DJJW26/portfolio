@@ -39,7 +39,7 @@ const action = actions[project.id] ?? 'View project'
     </a>
   )}
   <div class="project-copy">
-    <Heading class="project-title" data-project-title style={{ '--title-name': 'title-' + project.id }}><a href={href}>{pose && project.id === 'cloudsim' ? 'CloudSim' : title}</a></Heading>
+    <Heading class="project-title" data-project-title data-glow={pose && project.id === 'cloudsim' ? 'CloudSim' : title} style={{ '--title-name': 'title-' + project.id }}><a href={href}>{pose && project.id === 'cloudsim' ? 'CloudSim' : title}</a></Heading>
     <p class="summary">{pose ? introductions[project.id] ?? summary : summary}</p>
     <ul class="stack" aria-label="Technologies">
       {stack.map((item) => <li>{item}</li>)}

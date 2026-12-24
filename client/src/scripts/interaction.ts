@@ -283,12 +283,16 @@ export function interactions() {
       hit.dataset.scatterPose = String(pose)
       if (pose) delete hit.dataset.hint
       unit = size
-      const height =
+      // Size in 8px steps, so a morph moves this target without a new layout.
+      const step = (length: number) => Math.round(length / 8) * 8
+      const height = step(
         size *
-        ([0.84, 0.64, 0.68, 0.62, 0.68, 0.91, 0.91, 0.26][pose] +
-          extra * (innerWidth <= 780 ? 0.52 : 1.55))
-      const width =
-        size * ([0.88, 0.96, 0.8, 0.98, 0.98, 0.78, 0.69, 1.06][pose] + extra * 1.55)
+          ([0.84, 0.64, 0.68, 0.62, 0.68, 0.91, 0.91, 0.26][pose] +
+            extra * (innerWidth <= 780 ? 0.52 : 1.55)),
+      )
+      const width = step(
+        size * ([0.88, 0.96, 0.8, 0.98, 0.98, 0.78, 0.69, 1.06][pose] + extra * 1.55),
+      )
       hit.style.width = width + 'px'
       hit.style.height = height + 'px'
       hit.style.transform =
