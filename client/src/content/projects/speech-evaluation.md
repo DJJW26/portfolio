@@ -13,6 +13,6 @@ order: 4
 featured: false
 ---
 
-This began as a hackathon project in Grade 11. I led our three-person team and built the Python and Flask backend. We took a single speech recording and examined the words, changes in pitch and the speaker’s facial expressions.
+We built this for the Smart Bengal Hackathon when I was in Grade 11 and reached the finals, among hundreds of applicants. I led our three-person team and built the Python and Flask backend. We took a single speech recording and examined the words, changes in pitch and the speaker’s facial expressions.
 
 I connected the Flask endpoints to Hugging Face models. The interactive example above shows what each model looks for. [Résumé](../../Divij-Jhunjhunwala-Resume.pdf)
