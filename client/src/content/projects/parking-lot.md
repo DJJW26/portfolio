@@ -9,6 +9,7 @@ stack:
   - Dart
   - FastAPI
   - PostgreSQL
+  - Docker
 order: 5
 featured: true
 repository: https://github.com/DJJW26/traffic_park

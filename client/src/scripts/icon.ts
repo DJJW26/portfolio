@@ -6,10 +6,13 @@ const link = document.querySelector<HTMLLinkElement>('link[rel="icon"]')
 const root = document.documentElement
 const reduce = matchMedia('(prefers-reduced-motion: reduce)')
 const still = link?.href
-const canvas = document.createElement('canvas')
-canvas.width = canvas.height = 32
-const ctx = canvas.getContext('2d')
-if (link && still && ctx) {
+
+function animate(link: HTMLLinkElement, still: string) {
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = 32
+  // Every frame is read back as a PNG, so keep this canvas off the GPU.
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })
+  if (!ctx) return
   const frames: string[] = []
   let frame = 0,
     timer = 0
@@ -39,7 +42,7 @@ if (link && still && ctx) {
       }
       frames[n] = canvas.toDataURL()
     }
-    link!.href = frames[n]
+    link.href = frames[n]
   }
   function sync() {
     clearInterval(timer)
@@ -48,7 +51,7 @@ if (link && still && ctx) {
       root.dataset.motion === 'off' ||
       document.querySelector('#pause[aria-label^="Play motion"]')
     ) {
-      link!.href = still!
+      link.href = still
     } else if (!document.hidden && 'roundRect' in ctx!) {
       tick()
       timer = window.setInterval(tick, 240)
@@ -65,4 +68,15 @@ if (link && still && ctx) {
       attributeFilter: ['aria-label'],
     })
   sync()
+}
+
+// Phones have no tab strip to animate.
+if (link && still && matchMedia('(any-pointer: fine)').matches) {
+  const start = () => animate(link, still)
+  const settle = () =>
+    'requestIdleCallback' in window
+      ? requestIdleCallback(start, { timeout: 4000 })
+      : setTimeout(start, 1000)
+  if (document.readyState === 'complete') settle()
+  else window.addEventListener('load', settle, { once: true })
 }

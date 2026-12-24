@@ -45,9 +45,14 @@ def exercise(browser, width, height, touch):
     end = x + 98
     if touch:
         session = page.context.new_cdp_session(page)
-        for event, points in [('touchStart', [dict(x=x, y=y)]),
-                              ('touchMove', [dict(x=end, y=y)]), ('touchEnd', [])]:
-            session.send('Input.dispatchTouchEvent', dict(type=event, touchPoints=points))
+        def touch_event(event, *points):
+            session.send('Input.dispatchTouchEvent', dict(type=event, touchPoints=list(points)))
+        touch_event('touchStart', dict(x=x, y=y))
+        # An instant jump makes Chromium swallow the next tap. Move like a finger.
+        for step in range(1, 8):
+            touch_event('touchMove', dict(x=x + (end - x) * step / 7, y=y))
+            page.wait_for_timeout(16)
+        touch_event('touchEnd')
         # Let Chromium finish the synthetic gesture before tapping Copy link.
         page.wait_for_timeout(400)
     else:

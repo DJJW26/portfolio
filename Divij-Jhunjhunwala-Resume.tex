@@ -125,75 +125,81 @@
 % OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 % SOFTWARE.
 % Adapted from https://www.overleaf.com/latex/templates/jakes-resume/syzfjbzwjncs
-\hypersetup{pdftitle={Divij Jhunjhunwala},pdfauthor={Divij Jhunjhunwala}}
+\hypersetup{pdftitle={Divij Jhunjhunwala -- R\'esum\'e},pdfauthor={Divij Jhunjhunwala},pdflang={en-IN}}
 \begin{document}
 \begin{center}
   \textbf{\Huge \scshape Divij Jhunjhunwala} \\ \vspace{1pt}
   \small \href{tel:+918337066421}{+91 83370 66421} $|$
   \href{mailto:divijjjw@gmail.com}{\underline{divijjjw@gmail.com}} $|$
-  \href{https://www.linkedin.com/in/divij-jhunjhunwala-418b3027a/}{\underline{LinkedIn}} $|$
+  \href{https://djjw26.github.io/portfolio/}{\underline{djjw26.github.io/portfolio}} \\
   \href{https://github.com/DJJW26}{\underline{github.com/DJJW26}} $|$
-  \href{https://djjw26.github.io/portfolio/}{\underline{Portfolio}}
+  \href{https://www.linkedin.com/in/divij-jhunjhunwala-418b3027a/}{\underline{linkedin.com/in/divij-jhunjhunwala-418b3027a}}
 \end{center}
 \section{Education}
 \resumeSubHeadingListStart
   \resumeSubheading{Vellore Institute of Technology}{Chennai, India}
-  {B.Tech. in Computer Science and Engineering}{Expected 2029}
+  {B.Tech. in Computer Science and Engineering}{May 2025 -- 2029 (expected)}
 \resumeSubHeadingListEnd
 \section{Experience}
 \resumeSubHeadingListStart
   \resumeSubheading{Software Intern}{Oct 2026 -- Present}
-    {\href{https://djjw26.github.io/portfolio/work/mirai/}{Mirai Innovations}}{}
+    {\href{https://djjw26.github.io/portfolio/work/mirai/}{Mirai Innovations}}{Chennai, India (On-site)}
   \resumeItemListStart
-    \resumeItem{Built person and body part detection for LAYER, a virtual try-on kiosk, and developed the LAYER Expert System to recommend clothing using machine learning.}
-    \resumeItem{Worked on garment alignment and orientation, contributed to system design and cloud integration, and helped reduce latency.}
+    \resumeItem{Built the computer vision for LAYER, a virtual try-on kiosk, to detect shoppers and locate their body parts.}
+    \resumeItem{Built the LAYER Expert System, the machine learning software that recommends clothing to each shopper.}
+    \resumeItem{Helped align garments to each shopper's pose, integrate the cloud backend and cut latency.}
+    \resumeItem{Added a local staging environment, load tests and two-instance failover tests for the try-on API.}
+    \resumeItem{LAYER's first retail pilot, at a Max pop-up in Chennai, drew 86 shoppers in one day with a 90\% try-on rate.}
   \resumeItemListEnd
-  \resumeSubheading{Software \& AI Member}{Jul 2026 -- Present}
+  \resumeSubheading{Software \& AI Member, LFR Project Manager}{Jul 2026 -- Present}
     {\href{https://djjw26.github.io/portfolio/work/robotics/}{Team Genesis, VIT Chennai}}{Chennai, India}
   \resumeItemListStart
-    \resumeItem{Helped RKP, a wheeled humanoid for RoboCup@Home, recognise people and use distance, gaze and speech cues to tell when someone was addressing it.}
-    \resumeItem{Worked on wheel drivers, LiDAR navigation, coordinated speech and motion, and the vision-language-action pipeline.}
-    \resumeItem{Programmed walking movements for KP-17, a miniature humanoid, and contributed to its mechanical design.}
-    \resumeItem{Lead software development as project manager for the Genesis line follower. Helped with electronics and participated in Meshmerize at IIT Bombay's Techfest 2026.}
+    \resumeItem{Lead all software for the line-following robot (LFR). Competed in Meshmerize at IIT Bombay's Techfest 2026.}
+    \resumeItem{Helped RKP, a wheeled humanoid for RoboCup@Home, use distance, gaze and speech to tell who is addressing it.}
+    \resumeItem{Added echo cancellation and lip-movement checks so people can interrupt RKP while it is speaking.}
+    \resumeItem{Worked on RKP's wheel drivers, LiDAR navigation, gesture timing and vision-language-action pipeline.}
+    \resumeItem{Programmed the walking gait of KP-17, a miniature humanoid, and contributed to its mechanical design.}
   \resumeItemListEnd
-  \resumeSubheading{Vice-President, Computer Club}{}{St. Xavier's Collegiate School}{}
+  \resumeSubheading{Vice-President, Computer Club}{Grade 12}{St. Xavier's Collegiate School}{Kolkata, India}
   \resumeItemListStart
-    \resumeItem{Led 20+ developers at school events and helped build and deploy X-UBERANCE with a NoSQL backend.}
+    \resumeItem{Led 20+ developers at school events, after a year on the club's core tech team in Grade 11.}
+    \resumeItem{Helped build and deploy X-UBERANCE, the school events platform, with a NoSQL backend.}
     \resumeItem{Represented the school at the Smart Bengal Hackathon and other programming competitions.}
   \resumeItemListEnd
 \resumeSubHeadingListEnd
 \section{Projects}
 \resumeSubHeadingListStart
-  \resumeProjectHeading{\textbf{\href{https://github.com/DJJW26/traffic_park}{Park Smart}} $|$ \emph{Flutter, Dart, FastAPI, PostgreSQL}}{}
+  \resumeProjectHeading{\textbf{\href{https://github.com/DJJW26/traffic_park}{Park Smart}} $|$ \emph{Flutter, Dart, FastAPI, PostgreSQL, Docker}}{}
   \resumeItemListStart
-    \resumeItem{Built an Android reservation app with time-based pricing, attendant check-in and maintenance closures.}
-    \resumeItem{Prevented overlapping bookings with a PostgreSQL exclusion constraint and made confirmation retries return the original booking reference.}
+    \resumeItem{Built an Android app to reserve parking spaces, with a FastAPI and PostgreSQL backend and attendant check-in.}
+    \resumeItem{Prevented double bookings with a PostgreSQL exclusion constraint and made confirmation retries idempotent.}
   \resumeItemListEnd
   \resumeProjectHeading{\textbf{\href{https://github.com/DJJW26/flakefinder}{flakefinder}} $|$ \emph{TypeScript, Node.js, GitHub Actions}}{}
   \resumeItemListStart
-    \resumeItem{Built a CLI and GitHub Action to flag intermittent tests in pull requests and HTML dashboards using Playwright, pytest and Go reports.}
+    \resumeItem{Published an npm CLI and GitHub Action that reads 8 test report formats and flags flaky tests on pull requests.}
+    \resumeItem{Stored history in a plain JSONL file, with reports on 150,000 test results in about 90 ms.}
   \resumeItemListEnd
   \resumeProjectHeading{\textbf{\href{https://github.com/DJJW26/hookline}{hookline}} $|$ \emph{Go, Bubble Tea}}{}
   \resumeItemListStart
-    \resumeItem{Built a terminal UI to capture, search and replay webhooks with local JSONL history, payload diffs and fixture export.}
+    \resumeItem{Released a terminal app, installable with Homebrew, to capture, edit and replay webhooks.}
+    \resumeItem{Added re-signing for Stripe, GitHub, Shopify, Razorpay and Cashfree so edited replays pass verification.}
   \resumeItemListEnd
   \resumeProjectHeading{\textbf{\href{https://github.com/DJJW26/CloudSim}{Energy-Aware VM Placement}} $|$ \emph{Java, CloudSim 3.0.3}}{}
   \resumeItemListStart
-    \resumeItem{Simulated 16 VMs on 10 hosts. PABFD cut energy use by 48.6\% versus Round-Robin without SLA violations. MBFD with migration saved 57.7\% with a 3\% violation rate.}
+    \resumeItem{Implemented Round-Robin and PABFD placement in a simulation of 16 VMs on 10 hosts. PABFD used 28.4\% less energy than Round-Robin, with no migrations or SLA violations.}
   \resumeItemListEnd
-  \resumeProjectHeading{\textbf{\href{https://djjw26.github.io/portfolio/work/speech-evaluation/}{Speech Evaluation Web Application}} $|$ \emph{Python, Flask, Hugging Face}}{}
+  \resumeProjectHeading{\textbf{\href{https://djjw26.github.io/portfolio/work/speech-evaluation/}{Speech Evaluation Web Application}} $|$ \emph{Python, Flask, OpenCV, Hugging Face}}{}
   \resumeItemListStart
-    \resumeItem{Led a team of three and built the Flask backend to analyse sentiment, pitch and facial expressions in videos.}
+    \resumeItem{Led a team of three at a Grade 11 hackathon. Built the Flask backend to analyse sentiment, pitch and expression.}
   \resumeItemListEnd
 \resumeSubHeadingListEnd
 \section{Technical Skills}
 \begin{itemize}[leftmargin=0.15in,label={}]
   \small{\item{
-    \textbf{Languages}{: C, C++, Java, Python, JavaScript, TypeScript, Go, Dart} \\
-    \textbf{Web \& Mobile}{: HTML, CSS, SvelteKit, Node.js, Express.js, FastAPI, Flask, Flutter} \\
-    \textbf{Data \& Tools}{: PostgreSQL, MongoDB, Firebase, Supabase, NumPy, CloudSim, Git, GitHub Actions, npm} \\
-    \textbf{Developer Tools}{: VS Code, IntelliJ IDEA, Android Studio, Figma, Canva} \\
-    \textbf{Fundamentals}{: Data structures, algorithms, object-oriented programming, system design}
+    \textbf{Languages}{: Python, TypeScript, JavaScript, Go, Java, Dart, C, C++} \\
+    \textbf{AI \& Robotics}{: Computer vision, Hugging Face, NumPy, LiDAR, depth cameras, vision-language-action models} \\
+    \textbf{Web \& Mobile}{: FastAPI, Flask, Node.js, Express.js, SvelteKit, Flutter, HTML, CSS} \\
+    \textbf{Data \& Infrastructure}{: PostgreSQL, MongoDB, Firebase, Supabase, Docker, GitHub Actions, Git}
   }}
 \end{itemize}
 \end{document}

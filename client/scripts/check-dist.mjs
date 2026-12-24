@@ -116,6 +116,9 @@ for (let i = 0; i < 8; i++) {
   const size = statSync(new URL('art/' + file, dist)).size
   assert.ok(size > 1024, file + ' contains no usable illustration')
   assert.ok(size <= maxKiB * 1024, file + ' exceeds its still-image budget')
+  const small = 'form-' + i + '.avif'
+  assert.ok(home.includes(base + 'art/' + small))
+  assert.ok(statSync(new URL('art/' + small, dist)).size < size, small + ' is larger than its WebP fallback')
 }
 const chunks = new URL('_astro/', dist)
 const cube = readdirSync(chunks).find(file => /^Cube\..*\.js$/.test(file))

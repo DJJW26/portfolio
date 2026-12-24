@@ -50,6 +50,7 @@ const modes = [
         <p>Two people can stand next to a robot and have a conversation that has nothing to do with it. One of the problems I worked on was helping RKP tell the difference.</p>
         <p>We used an Intel RealSense D435 depth camera to estimate how far away someone was. I helped combine that with cues about where they were looking and who they were speaking to.</p>
         <p>I also worked on coordinating speech with the head, arms and wheeled base. When RKP turns towards someone, the timing of those movements matters as much as the words it says.</p>
+        <p>People also talk over a robot. I added echo cancellation so RKP can hear someone over its own voice, and a check for lip movement before it stops talking.</p>
         <a class="text-link" href="https://github.com/TeamGenesisVITC/RKP-Robocup">Explore the team’s code</a>
       </div>
       <figure class="portrait">
@@ -68,7 +69,7 @@ const modes = [
         <GenesisStudy robot="kp17" />
         <p>KP-17 is a miniature humanoid that walks on two legs. I programmed the joint movements that let it walk and worked on making its gait look more human. I also helped with the mechanical design.</p>
         <p class="try">Move the slider to see how the two legs take turns supporting the body through a stride.</p>
-        <a href="https://github.com/TeamGenesisVITC/kp-17" class="text-link">Servo controls on GitHub</a>
+        <a href="https://github.com/TeamGenesisVITC/kp-17" class="text-link">Team repository on GitHub</a>
       </div>
       <figure class="diagram">
         <svg viewBox="0 0 400 270" role="img" aria-label="Side view of a two-legged walking cycle">
@@ -93,7 +94,7 @@ const modes = [
         <GenesisStudy robot="lfr" />
         <p>As project manager, I lead all software development for our line follower. I also helped with the electrical system. We took the robot to IIT Bombay’s Techfest 2026 to participate in Meshmerize.</p>
         <p>The robot reads a row of 16 infrared sensors. When the line moves away from the centre of the array, the software adjusts the relative speeds of the two wheels to steer back towards it.</p>
-        <a href="https://github.com/TeamGenesisVITC/Line-Following-Robot" class="text-link">Control software on GitHub</a>
+        <a href="https://github.com/TeamGenesisVITC/Line-Following-Robot" class="text-link">Team repository on GitHub</a>
       </div>
       <figure class="diagram">
         <svg viewBox="0 0 400 270" role="img" aria-label="Line position under a 16-channel infrared array and resulting steering correction">
@@ -115,7 +116,8 @@ const modes = [
   .robotics {padding-block:2rem 5rem}
   .jump,.modes,.flow,.team figcaption,label {display:flex;align-items:center;gap:1rem}
   .jump {font:.86rem var(--mono);border-bottom:1px solid var(--line);padding-bottom:.75rem}
-  .jump a {text-decoration:none;display:grid;align-items:center;min-height:44px}
+  .jump a {text-decoration:none;display:grid;place-items:center;min-width:24px;min-height:44px}
+  .team figcaption a {display:inline-flex;align-items:center;min-height:44px}
   .jump a:first-child {margin-right:auto}
   .jump a:hover,.team a,.label,output {color:var(--accent)}
   .intro,.pair {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:6%;align-items:center;padding-block:clamp(3rem,6vw,6rem)}

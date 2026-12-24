@@ -11,18 +11,17 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "lint": "astro check"
+    "lint": "astro check",
+    "docs": "astro check && astro build && node scripts/check-dist.mjs && node scripts/sync-docs.mjs"
   },
   "dependencies": {
     "@fontsource-variable/geist": "^5.3.1",
     "@fontsource/ibm-plex-mono": "^5.2.0",
-    "astro": "^6.0.0"
+    "astro": "^7.5.3"
   },
   "devDependencies": {
-    "@astrojs/check": "^0.9.0",
+    "@astrojs/check": "^0.9.12",
+    "playwright": "^1.66.1",
     "typescript": "^5.9.3"
-  },
-  "overrides": {
-    "vite": "^7.3.8"
   }
 }

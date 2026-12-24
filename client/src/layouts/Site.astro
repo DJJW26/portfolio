@@ -5,7 +5,7 @@ import '../styles/site.css'
 import Dock from '../components/Dock.astro'
 import Palette from '../components/Palette.astro'
 import Contact from '../components/Contact.astro'
-import { local, name } from '../lib/site'
+import { github, linkedin, local, name } from '../lib/site'
 
 interface Props {
   title?: string
@@ -23,6 +23,16 @@ const {
 } = Astro.props
 const canonical = new URL(Astro.url.pathname, Astro.site)
 const preview = new URL(local(image), Astro.site)
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name,
+  url: new URL(local(), Astro.site),
+  sameAs: [github, linkedin],
+  jobTitle: 'Software Intern',
+  worksFor: { '@type': 'Organization', name: 'Mirai Innovations', url: 'https://miraiinnovations.tech/' },
+  affiliation: { '@type': 'CollegeOrUniversity', name: 'Vellore Institute of Technology, Chennai' },
+}
 
 ---
 
@@ -52,6 +62,8 @@ const preview = new URL(local(image), Astro.site)
     <title>{title}</title>
     <meta name="description" content={description} />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    {home && <script type="application/ld+json" set:html={JSON.stringify(person)} />}
+    <meta property="og:site_name" content={name} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={preview} />

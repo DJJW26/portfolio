@@ -41,7 +41,7 @@ const names = { L:'Left',R:'Right',U:'Up',D:'Down',F:'Front',B:'Back',M:'Middle'
     </div>
     <div class="stage">
       <canvas width="400" height="400" tabindex="0" aria-label="3D Rubik’s Cube. Use the arrow keys to look around." aria-describedby="cube-help"></canvas>
-      <span data-last aria-label="Last move"></span>
+      <output data-last aria-label="Last move" aria-live="off"></output>
     </div>
     <div class="moves" role="group" aria-label="Cube moves">
       {[false,true].map(prime => letters.map(letter => (
@@ -112,7 +112,7 @@ const names = { L:'Left',R:'Right',U:'Up',D:'Down',F:'Front',B:'Back',M:'Middle'
   .moves button { padding-inline: 0; font-size: 1rem; }
   [data-prime=yes] { color: var(--accent); }
   #cube-help, summary, details p { margin-top: .7rem; font-size: .9rem; }
-  summary { width: fit-content; cursor: pointer; color: var(--accent); }
+  summary { width: fit-content; min-height: 44px; align-content: center; cursor: pointer; color: var(--accent); }
   [data-sequence] { line-height: 1.75; }
   @media (max-width: 850px) {
     #cube { grid-template-columns: minmax(0,1fr); grid-template-rows: auto; gap: 1rem; }

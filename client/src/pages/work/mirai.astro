@@ -8,7 +8,7 @@ const modes = ['Kiosk','Body tracking','Virtual fit']
   <article class="shell layer">
     <nav aria-label="LAYER">
       <a href={local('#experience')}>← Experience</a>
-      <a href="#vision">Vision</a><a href="#les">LES</a><a href="#pilot">MAX pilot</a>
+      <a href="#vision">Vision</a><a href="#les">LES</a><a href="#pilot">Max URB_N pilot</a>
     </nav>
     <header>
       <div class="title">
@@ -36,6 +36,7 @@ const modes = ['Kiosk','Body tracking','Virtual fit']
       <div>
         <p>Even a small turn changes where a sleeve should start. I built the software that detects the person and locates individual body parts in the photo.</p>
         <p>I also worked on how garments sit on the body, adjusting their position and angle to match the shopper’s pose. Beyond the image itself, I helped design the system, integrate it with the cloud and shorten the wait for a result.</p>
+        <p>I also set up a local staging environment, load tests and failover tests for the service behind the kiosk.</p>
       </div>
     </section>
     <section class="pair" id="les">
@@ -88,7 +89,7 @@ const modes = ['Kiosk','Body tracking','Virtual fit']
   .layer {padding-block:1.75rem 5rem}
   nav,.switch,figcaption,dl {display:flex;align-items:center;gap:1rem}
   nav {font:.86rem var(--mono);border-bottom:1px solid var(--line);padding-bottom:.75rem}
-  nav a {display:flex;align-items:center;min-height:44px;text-decoration:none}
+  nav a {display:flex;align-items:center;justify-content:center;min-width:24px;min-height:44px;text-decoration:none}
   nav a:first-child {margin-right:auto}
   nav a:hover,.label,#pick {color:var(--accent)}
   header,.pair {display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:0 7%;padding-block:clamp(3rem,6vw,6rem)}

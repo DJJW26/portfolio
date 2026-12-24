@@ -4,10 +4,10 @@ import Outside from '../components/Outside.astro'
 import Journey from '../components/Journey.astro'
 import Site from '../layouts/Site.astro'
 import ProjectRow from '../components/ProjectRow.astro'
-import { local, publishedProjects } from '../lib/site'
+import { local, name, publishedProjects } from '../lib/site'
 const projects = (await publishedProjects()).filter(({ data }) => data.featured)
 ---
-<Site home>
+<Site home title={name + ' · Software, computer vision and robotics'}>
   <section class="hero" aria-labelledby="hero-title">
     <div class="hero-layout">
       <h1 id="hero-title"><span>Divij</span> <span>Jhunjhunwala</span></h1>
@@ -55,8 +55,8 @@ const projects = (await publishedProjects()).filter(({ data }) => data.featured)
         <nav class="role-links" aria-label="Mirai Innovations">
           <a class="text-link" href={local('work/mirai/')}>Explore LAYER</a>
           <a class="photo-link" href={local('work/mirai/#pilot')}>
-            <img src={local('art/layer-pilot.webp')} loading="lazy" width="72" height="52" alt=""/>
-            MAX pilot
+            <img src={local('art/layer-pilot-thumb.webp')} loading="lazy" width="72" height="52" alt=""/>
+            Max URB_N pilot
           </a>
         </nav>
       </article>
@@ -66,7 +66,7 @@ const projects = (await publishedProjects()).filter(({ data }) => data.featured)
       <article class="role" aria-labelledby="robotics-role">
         <p class="role-period"><time datetime="2026-07">Jul 2026</time> – Present</p>
         <h3 id="robotics-role">Team Genesis</h3>
-        <p class="role-title">Software &amp; AI · LFR Project Manager</p>
+        <p class="role-title">Software &amp; AI Member, LFR Project Manager</p>
         <p class="role-copy">I programmed KP-17’s gait and helped RKP recognise when someone was speaking to it. I also synchronised RKP’s gestures with its speech. I now manage the team’s line-following robot project and lead its software development.</p>
         <nav class="role-links" aria-label="Team Genesis projects">
           <a class="text-link" href={local('work/robotics/')}>Explore Team Genesis</a>

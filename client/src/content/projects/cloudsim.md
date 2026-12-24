@@ -1,6 +1,6 @@
 ---
 title: Energy-Aware VM Placement
-summary: In a 16-VM CloudSim simulation, power-aware placement used 48.6% less energy than the baseline with no migrations or SLA violations.
+summary: In a 16-VM CloudSim simulation, power-aware placement used 28.4% less energy than Round-Robin, with no migrations or SLA violations.
 category: Cloud Simulation
 role: VM allocation policy implementation and experiment design
 stack:
@@ -18,7 +18,7 @@ art: cloudsim.webp
 >
 > In the simulation, energy use fell from 21.65 kWh with Round-Robin to 15.50 kWh with PABFD. That’s a 28.4% reduction with the same power model and no VM migrations.
 
-The 48.6% figure compares PABFD with a baseline that charges every host at full power. To isolate placement, I compared two policies that both account for load. Round-Robin spreads the work across hosts. PABFD looks for the host that can take the next VM with the smallest increase in power.
+Against a baseline that charges every host at full power, PABFD saves 48.6%. To isolate placement, I compared two policies that both account for load. Round-Robin spreads the work across hosts. PABFD looks for the host that can take the next VM with the smallest increase in power.
 
 ## How I set up the comparison
 

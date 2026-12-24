@@ -17,7 +17,7 @@ function sync() {
     button.hidden = system.matches
     button.setAttribute(
       'aria-label',
-      off ? 'Turn motion on' : 'Turn motion off',
+      off ? 'Motion Off. Turn motion on' : 'Motion Auto. Turn motion off',
     )
     button.querySelector('[data-motion-state]')!.textContent = off
       ? 'Off'

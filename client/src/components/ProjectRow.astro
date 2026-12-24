@@ -50,7 +50,7 @@ const action = actions[project.id] ?? 'View project'
           <svg width="14" height="16" viewBox="0 0 14 16" fill="currentColor" aria-hidden="true"><path d="M2 1.5 13 8 2 14.5Z"/></svg>
           {action}
         </a>
-        <a class="case-link" href={href} aria-label={'Read about ' + title}>Case study <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 11 11 3M4 3h7v7"/></svg></a>
+        <a class="case-link" href={href} aria-label={'Case study · ' + title}>Case study <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 11 11 3M4 3h7v7"/></svg></a>
       </div>
     ) : <a class="text-link" href={href} aria-label={action + ' · ' + title}>{action}</a>}
   </div>

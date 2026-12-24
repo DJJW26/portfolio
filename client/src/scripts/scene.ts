@@ -309,24 +309,48 @@ void main(){
   color=vec4(tint.rgb*a,a);
 }`
 
-function buildProgram(gl: WebGL2RenderingContext, motion: Motion) {
+// Reading a compile or link status blocks the page until the driver is done.
+// Where the browser can report progress, wait for it between short tasks and
+// use that time to build geometry.
+async function buildProgram(
+  gl: WebGL2RenderingContext,
+  motion: Motion,
+  meanwhile: () => void,
+) {
+  const parallel = gl.getExtension('KHR_parallel_shader_compile')
   const program = gl.createProgram()!
-  for (const [kind, code] of [
-    [gl.VERTEX_SHADER, vertex(motion)],
-    [gl.FRAGMENT_SHADER, fragment],
-  ] as const) {
+  const shaders = (
+    [
+      [gl.VERTEX_SHADER, vertex(motion)],
+      [gl.FRAGMENT_SHADER, fragment],
+    ] as const
+  ).map(([kind, code]) => {
     const shader = gl.createShader(kind)!
     gl.shaderSource(shader, code)
     gl.compileShader(shader)
-    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS))
-      throw Error(gl.getShaderInfoLog(shader) || 'Shader compile failed')
     gl.attachShader(program, shader)
-    gl.deleteShader(shader)
-  }
+    return shader
+  })
   gl.transformFeedbackVaryings(program, ['flightState'], gl.INTERLEAVED_ATTRIBS)
   gl.linkProgram(program)
+  while (
+    parallel &&
+    !gl.isContextLost() &&
+    !gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR)
+  ) {
+    meanwhile()
+    await new Promise((resolve) => setTimeout(resolve, 12))
+  }
   if (!gl.getProgramParameter(program, gl.LINK_STATUS))
-    throw Error(gl.getProgramInfoLog(program) || 'Link failed')
+    throw Error(
+      [
+        ...shaders.map((shader) => gl.getShaderInfoLog(shader)),
+        gl.getProgramInfoLog(program),
+      ]
+        .filter(Boolean)
+        .join('\n') || 'Link failed',
+    )
+  for (const shader of shaders) gl.deleteShader(shader)
   gl.useProgram(program)
   return program
 }
@@ -349,7 +373,7 @@ function plot() {
 }
 const mix = (a: number, b: number, t: number) => a + (b - a) * t
 const clamp = (v: number) => Math.min(1, Math.max(v, 0))
-export function mount(stage: HTMLElement, motion: Motion) {
+export async function mount(stage: HTMLElement, motion: Motion) {
   const canvas = document.createElement('canvas')
   const context = canvas.getContext('webgl2', {
     alpha: true,
@@ -359,7 +383,34 @@ export function mount(stage: HTMLElement, motion: Motion) {
   })
   if (!context) return
   const gl = context
-  const program = buildProgram(gl, motion)
+  function upload(target: number, data: BufferSource) {
+    const buffer = gl.createBuffer()!
+    gl.bindBuffer(target, buffer)
+    gl.bufferData(target, data, gl.STATIC_DRAW)
+    return buffer
+  }
+  const buffers = new Map<number, WebGLBuffer>()
+  const preparing = new Map<
+    number,
+    { data: Float32Array<ArrayBuffer>; row: number }
+  >()
+  function prepare(index: number, batch: number) {
+    if (buffers.has(index)) return
+    const job = preparing.get(index) ?? {
+      data: new Float32Array(count * 4),
+      row: 0,
+    }
+    const stop = Math.min(strands, job.row + batch)
+    fill(index, job.data, job.row, stop)
+    if (stop === strands) {
+      buffers.set(index, upload(gl.ARRAY_BUFFER, job.data))
+      preparing.delete(index)
+    } else {
+      job.row = stop
+      preparing.set(index, job)
+    }
+  }
+  const program = await buildProgram(gl, motion, () => prepare(0, 32))
   const uniform = (key: string) => gl.getUniformLocation(program, key)
   const u = {
     roles: uniform('roles'),
@@ -390,33 +441,6 @@ export function mount(stage: HTMLElement, motion: Motion) {
     paper: uniform('paper'),
     mobile: uniform('mobile'),
     pixels: uniform('pixels'),
-  }
-  function upload(target: number, data: BufferSource) {
-    const buffer = gl.createBuffer()!
-    gl.bindBuffer(target, buffer)
-    gl.bufferData(target, data, gl.STATIC_DRAW)
-    return buffer
-  }
-  const buffers = new Map<number, WebGLBuffer>()
-  const preparing = new Map<
-    number,
-    { data: Float32Array<ArrayBuffer>; row: number }
-  >()
-  function prepare(index: number, batch: number) {
-    if (buffers.has(index)) return
-    const job = preparing.get(index) ?? {
-      data: new Float32Array(count * 4),
-      row: 0,
-    }
-    const stop = Math.min(strands, job.row + batch)
-    fill(index, job.data, job.row, stop)
-    if (stop === strands) {
-      buffers.set(index, upload(gl.ARRAY_BUFFER, job.data))
-      preparing.delete(index)
-    } else {
-      job.row = stop
-      preparing.set(index, job)
-    }
   }
   function bind(index: number, location: number) {
     prepare(index, strands)

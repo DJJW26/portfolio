@@ -42,7 +42,7 @@ button { font: inherit; }
 .mast-inner nav a, .nav-resume { display: inline-flex; align-items: center; min-height: 44px; font-size: .875rem; }
 .nav-resume { gap: .4rem; justify-self: end; color: var(--accent); }
 .eyebrow { color: var(--accent); font: 400 .875rem/1.5 var(--mono); }
-.text-link { text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); color: var(--accent); font-weight: 540; }
+.text-link { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); color: var(--accent); font-weight: 540; }
 .primary-action { display: inline-flex; min-height: 46px; align-items: center; width: max-content; max-width: 100%; padding: .66rem 1.15rem; background: var(--accent); color: var(--on-accent); text-decoration: none; font-weight: 600; border-radius: 4px; gap: 1.3rem; }
 .primary-action:hover { background: color-mix(in srgb, var(--accent) 88%, var(--on-accent)); }
 .text-link:hover { text-decoration-color: currentColor; }
@@ -202,6 +202,10 @@ main, .contact { overflow:clip; }
     mask:var(--poster) center / contain no-repeat;
     filter:brightness(calc(.94 + .06 * var(--glow)));
   }
+}
+/* Mask with the file the picture element already fetched. */
+@supports (mask-image: image-set(url("a.avif") type("image/avif"))) {
+  html[data-custom] .form::before { mask-image:var(--poster-set); }
 }
 .role-copy, .about-copy, .project-copy .summary {
   text-shadow: 0 0 4px var(--frame), 0 0 12px var(--frame);
